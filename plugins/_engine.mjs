@@ -854,7 +854,7 @@ const AUTH_ERROR_RE = /invalid_grant|invalid_client|unauthorized_client|invalid_
  * never load-bearing for the hook's own result.
  */
 function recordAuthStatus(dataRoot, id, ok, errorMessage) {
-  const p = pluginStatusPath(root);
+  const p = pluginStatusPath(dataRoot);
   let state = {};
   try { state = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {}; } catch { state = {}; }
   if (ok) {
@@ -873,7 +873,7 @@ function recordAuthStatus(dataRoot, id, ok, errorMessage) {
  * a re-auth that already worked. Same fail-open contract as recordAuthStatus.
  */
 export function clearPluginAuthStatus(root, id) {
-  recordAuthStatus(dataRoot, id, true);
+  recordAuthStatus(root, id, true);
 }
 
 /** Read current plugin auth-status signals (id -> {needsReauth, error, at}). Never throws. */
