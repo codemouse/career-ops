@@ -34,10 +34,10 @@ async function main() {
     // and may move again, so match it anywhere in the row rather than pinning
     // to a specific container -- what this test actually guards is that
     // whichever "Evaluate" control a row has points at the same URL as that
-    // row's "Open" link, not where in the row it lives.
+    // row's title link, not where in the row it lives.
     const checks = await page.$$eval('#pendingTable tbody tr', (rows) => {
       return rows.map((row, index) => {
-        const openLink = row.querySelector('a.action-open');
+        const openLink = row.querySelector('a.title-link');
         const evalBtn = row.querySelector('.action-evaluate');
         return {
           row: index + 1,
@@ -48,7 +48,7 @@ async function main() {
     });
 
     if (checks.length === 0) {
-      console.log('OK: no pending rows currently have both an Open link and an Evaluate button (everything visible is already evaluated) -- nothing to check.');
+      console.log('OK: no pending rows currently have both a title link and an Evaluate button (everything visible is already evaluated) -- nothing to check.');
       return;
     }
 

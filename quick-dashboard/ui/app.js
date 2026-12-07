@@ -1446,7 +1446,6 @@ function renderPipelineItem(item, allowProcess, rowIndex = 0, matchRule = null) 
   const location = displayPipelineLocation(item);
   const posted = displayPipelinePosted(item);
   const flags = renderFlagsCell(item, matchRule);
-  const openPostingLabel = 'Open';
   const subtitle = buildSubtitle(item, source);
 
   el.innerHTML = `
@@ -1458,7 +1457,7 @@ function renderPipelineItem(item, allowProcess, rowIndex = 0, matchRule = null) 
     </td>
     <td><div class="cell-title">${escapeHtml(company || '-')}</div></td>
     <td>
-      <div class="cell-title">${escapeHtml(role)}</div>
+      <div class="cell-title role-title"></div>
       <div class="cell-subtitle">${escapeHtml(subtitle)}</div>
     </td>
     <td><span class="chip type-${escapeHtml(type)}">${escapeHtml(type)}</span></td>
@@ -1474,11 +1473,20 @@ function renderPipelineItem(item, allowProcess, rowIndex = 0, matchRule = null) 
     </td>
   `;
 
+  const titleCell = el.querySelector('.role-title');
+  if (String(item?.url || item?.originalUrl || '').trim()) {
+    const titleLink = makeOpenPostingLink(item, role);
+    titleLink.className = 'title-link';
+    titleLink.title = 'Open posting';
+    titleCell.appendChild(titleLink);
+  } else {
+    titleCell.textContent = role;
+  }
+
   if (allowProcess) {
     el.querySelector('.score-cell').appendChild(makeEvaluateAction(item));
     el.querySelector('.resume-cell').appendChild(makeResumeAction(item));
     const row = el.querySelector('.item-actions');
-    row.appendChild(makeOpenPostingLink(item, openPostingLabel));
     if (matchRule) row.appendChild(makeUnhideActionButton(matchRule));
     row.appendChild(makePipelineActionButton('Mark Applied', item, 'applied', 'action-applied'));
     row.appendChild(makeRejectActionButton(item));
@@ -2353,39 +2361,35 @@ function makeUnhideActionButton(rule) {
   return btn;
 }
 
-// Pending Pipeline's Resume column: "Create" when the row has an evaluation
-// report but no resume yet, "Regenerate" once one exists, disabled until a
-// report exists at all (there's nothing to tailor from before that — see
-// modes/pdf.md Step 1, "Read cv.md as the source of truth" against the
-// report's own JD/customization plan, not the bare pipeline row).
+// Pending Pipeline's Resume column: "Download" once a resume exists, otherwise
+// "Create", disabled until a report exists to tailor from (modes/pdf.md).
+// Regenerating is done from the Reports tab.
 function makeResumeAction(item) {
   const reportFilename = String(item?.reportFilename || '').trim();
   const company = String(item?.company || '').trim();
+  const pdfFilename = String(item?.pdfFilename || '').trim();
 
-  if (!reportFilename || !company) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'secondary';
-    btn.textContent = 'Create';
-    btn.disabled = true;
-    btn.title = 'Evaluate this posting first — a resume is tailored from its report.';
-    return btn;
+  if (pdfFilename) {
+    const link = document.createElement('a');
+    link.className = 'action-link action-open';
+    link.href = `/download/resume/${encodeURIComponent(pdfFilename)}`;
+    link.setAttribute('download', pdfFilename);
+    link.textContent = 'Download';
+    return link;
   }
-
-  const hasResume = Boolean(String(item?.pdfFilename || '').trim());
-  // Read from the shared job list (not local button state) so "Regenerating…"
-  // survives a re-render triggered by switching tabs and back — a plain DOM
-  // property on this button would be torn down the moment the row unmounts.
-  const runningJob = reportsState.pdfJobs.find((j) => j.status === 'running' && j.company === company);
 
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'secondary';
-  if (runningJob) {
+  btn.textContent = 'Create';
+  if (!reportFilename || !company) {
     btn.disabled = true;
-    btn.textContent = hasResume ? 'Regenerating…' : 'Creating…';
+    btn.title = 'Evaluate this posting first — a resume is tailored from its report.';
+  } else if (reportsState.pdfJobs.some((j) => j.status === 'running' && j.company === company)) {
+    // Read from the shared job list so this survives a row re-render.
+    btn.disabled = true;
+    btn.textContent = 'Creating…';
   } else {
-    btn.textContent = hasResume ? 'Regenerate' : 'Create';
     btn.addEventListener('click', () => runResumeGeneration(company, reportFilename));
   }
   return btn;
@@ -2627,8 +2631,7 @@ async function runEnrichPending() {
   enrichPendingBtn.textContent = 'Enriching...';
   try {
     const data = await api('/api/pipeline/enrich-sources', { method: 'POST' });
-    const summary = data.stdout || data.stderr || 'Enrichment finished.';
-    showToast(summary.split('\n').filter(Boolean).slice(-2).join(' — ') || 'Enrichment finished.', 'success');
+    showToast(data.summary || 'Enrichment finished.', data.status === 0 ? 'success' : 'error');
     await loadPipeline();
   } catch (err) {
     showToast(formatActionError('Enrich Pending failed', err), 'error');
@@ -3666,7 +3669,8 @@ async function startEvaluationJob(job) {
               loadPipeline(); // pick up the backfilled company/role/url + score/link
             } else {
               job.status = 'error';
-              showToast(`Evaluation exited with code ${payload.code}`, 'error');
+              job.error = payload.error || '';
+              showToast(payload.error || `Evaluation exited with code ${payload.code}`, 'error');
             }
             renderEvaluationJobs();
             maybeRefreshEvaluationViewer(job.id);

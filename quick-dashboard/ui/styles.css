@@ -2404,3 +2404,9 @@ html.theme-dark .tracker-field-indicator.is-error {
   min-width: 88px;
   justify-content: center;
 }
+
+.title-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
