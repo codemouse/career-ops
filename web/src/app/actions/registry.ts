@@ -10,15 +10,26 @@
 
 import type { Application, InboxJob } from "@/lib/career-ops";
 import type { Job } from "@/components/jobs/job-store";
+import { normalizeTextKey } from "@/lib/core/normalize-text-key.mjs";
+import { normalizeMemoryFact } from "@/lib/memory-fact.mjs";
+import { coercePersonalization, SECTIONS } from "@/lib/personalization.mjs";
+import { formatBatchSpendConfirmation, requiresBatchSpendConfirmation } from "@/lib/run-cost-estimate.mjs";
+import { evaluationNeedsReview } from "@/lib/job-gate.mjs";
 
-export const AUTO_FIRE_MAX = 3; // fire ≤3 evaluations silently; confirm above that
+/** Tracker numbers compare numerically, so "007" finds row 7. */
+function applicationByNumber<T extends { n: string }>(apps: T[], n: string): T | undefined {
+  if (!/^\d+$/.test(n)) return undefined;
+  const target = Number(n);
+  return apps.find((a) => Number(a.n) === target);
+}
+
 export const BATCH_CAP = 12; // hard ceiling on a single fan-out
 
 // Canonical states (templates/states.yml) — the web validates against the same set.
-const CANON_STATUS = ["Evaluated", "Applied", "Responded", "Interview", "Offer", "Hired", "Rejected", "Discarded", "SKIP"];
+const CANON_STATUS = ["Evaluated", "Speculative", "Applied", "Responded", "Assessment", "Interview", "Offer", "Hired", "Rejected", "Discarded", "SKIP"];
 
 const TAB_VALUES = [
-  "INBOX", "ALL", "EVALUATED", "APPLIED", "RESPONDED", "INTERVIEW", "OFFER", "HIRED", "REJECTED", "DISCARDED", "SKIP",
+  "INBOX", "ALL", "EVALUATED", "SPECULATIVE", "APPLIED", "RESPONDED", "ASSESSMENT", "INTERVIEW", "OFFER", "HIRED", "REJECTED", "DISCARDED", "SKIP", "OTHER",
 ] as const;
 const SORT_VALUES = ["company", "role", "score", "status", "date"] as const;
 
@@ -38,13 +49,16 @@ export type ActionCtx = {
   inbox: InboxJob[];
   applications: Application[]; // tracker snapshot — resolve #n → company/role for confirms
   jobForUrl: (url: string) => Job | undefined; // skip-if-done / retry logic
+  estimateCost?: (kind: string, count: number) => { tokens?: number; usd?: number };
   rememberFact: (fact: string) => void;
-  writeStatus: (n: string, status: string) => void; // UPDATE-only writeback via /api/status
+  writeStatus: (n: string, status: string) => void | Promise<void>; // UPDATE-only writeback via /api/status
   setApplyField: (idOrLabel: string, value: string) => void; // edit an apply-proxy answer
   startApply: (url: string) => void; // open the apply form-proxy for a posting URL
   applyExplore?: (patch: Record<string, unknown>, opts?: { merge?: boolean; run?: boolean }) => void; // build a FREE discovery search
-  writeProfile?: (patch: Record<string, unknown>) => void; // merge-safe config/profile.yml write
-  writePortals?: (roles: string[], location?: string[]) => void; // merge-safe portals.yml title_filter write
+  // These resolve to null once the route confirms the write, else to a sentence saying it was not saved.
+  writeProfile?: (patch: Record<string, unknown>) => Promise<string | null>; // merge-safe config/profile.yml write
+  writePortals?: (roles: string[], location?: string[]) => Promise<string | null>; // merge-safe portals.yml title_filter write
+  writePersonalization?: (patch: Record<string, unknown>) => Promise<string | null>; // section-safe modes/_profile.md write
 };
 
 export type ProfilePatch = {
@@ -76,15 +90,19 @@ function coerceProfile(raw: Record<string, unknown>): ProfilePatch {
   return out;
 }
 
-export type DoneInfo = { jobIds?: string[]; batchId?: string; note?: string };
+// `failure` settles after a confirmed write: null when it saved, otherwise the
+// reason, which the console shows on that write's own confirmation card.
+export type DoneInfo = { jobIds?: string[]; batchId?: string; note?: string; failure?: Promise<string | null> };
 export type DispatchResult =
   | ({ status: "done" } & DoneInfo)
   | { status: "ignored"; note?: string }
-  | { status: "confirm"; summary: string; run: () => DoneInfo };
+  | { status: "confirm"; summary: string; statusChange?: undefined; run: () => DoneInfo }
+  | { status: "confirm"; summary: string; statusChange: { n: string; status: string }; run: () => Promise<DoneInfo> };
 
 // ── helpers ──────────────────────────────────────────────────────────────
 const isStr = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const normCompany = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+// Same shape as core normalizeTextKey(s, " ") — keeps accents/CJK, strips punct (#2666).
+const normCompany = (s: string) => normalizeTextKey(s, " ");
 
 // Allow only in-app routes (with optional :segment and ?query). Blocks anything
 // that isn't one of the app's own sections — the model can't navigate offsite.
@@ -93,11 +111,32 @@ function isAllowedPath(p: string): boolean {
   if (/^(https?:)?\/\//i.test(p)) return false;
   const path = p.split(/[?#]/)[0];
   if (path === "/") return true;
+  // The apply checklist is the one two-segment route. A wider pattern would
+  // also allow /explore/:x/apply and similar paths this app does not have.
+  if (/^\/pipeline\/[^/]+\/apply$/.test(path)) return true;
   return /^\/(explore|pipeline|portals|analytics|cv|config|apply|jobs)(\/[^/]+)?$/.test(path);
 }
 
 function genBatchId(): string {
   return `batch-${Date.now()}-${Math.floor(Math.random() * 1e4)}`;
+}
+
+type EvaluationBlock = "review" | "running" | "evaluated" | null;
+
+function evaluationBlock(job: Job | undefined, rerun: boolean): EvaluationBlock {
+  if (evaluationNeedsReview(job)) return "review";
+  if (job?.status === "running") return "running";
+  if (job?.status === "done" && !rerun) return "evaluated";
+  return null;
+}
+
+function evaluationBatchNote(company: string, blocks: EvaluationBlock[]) {
+  const stopped = blocks.filter((block) => block === "review").length;
+  const running = blocks.filter((block) => block === "running").length;
+  return [
+    stopped ? `${stopped} ${company} ${stopped === 1 ? "posting needs" : "postings need"} review. Open the stopped evaluations in Workers to see why.` : "",
+    running ? `${running} ${company} ${running === 1 ? "evaluation is" : "evaluations are"} already running.` : "",
+  ].filter(Boolean).join(" ");
 }
 
 // ── actions ──────────────────────────────────────────────────────────────
@@ -143,7 +182,10 @@ const ACTIONS: Record<string, ActionDef> = {
       const url = raw.url;
       if (!isStr(url) || !/^https?:\/\//i.test(url)) return { status: "ignored", note: "invalid url" };
       const ex = ctx.jobForUrl(url);
-      if (ex && ex.status !== "error" && !raw.rerun) return { status: "ignored", note: "already evaluated" };
+      const block = evaluationBlock(ex, raw.rerun === true);
+      if (block === "review") return { status: "ignored", note: "The evaluation stopped at a condition. Open its Needs review worker to see what stopped it." };
+      if (block === "running") return { status: "ignored", note: "An evaluation is already running for this posting." };
+      if (block === "evaluated") return { status: "ignored", note: "This posting was already evaluated." };
       const id = ctx.startJob({
         title: isStr(raw.title) ? String(raw.title) : "Evaluate",
         subtitle: isStr(raw.subtitle) ? String(raw.subtitle) : undefined,
@@ -170,24 +212,25 @@ const ACTIONS: Record<string, ActionDef> = {
         const c = normCompany(j.company);
         return c === target || c.includes(target) || target.includes(c);
       });
-      const pending = matches
-        .filter((j) => {
-          if (rerun) return true;
-          const ex = ctx.jobForUrl(j.url);
-          return !ex || ex.status === "error";
-        })
-        .slice(0, cap);
-
+      const postings = [...new Map(matches.map((j) => [j.url, j])).values()];
+      const candidates = postings.map((job) => ({ job, block: evaluationBlock(ctx.jobForUrl(job.url), rerun) }));
+      const pending = candidates.filter(({ block }) => block === null).map(({ job }) => job).slice(0, cap);
       if (pending.length === 0) {
         return {
           status: "ignored",
-          note: matches.length > 0 ? `Already evaluated every ${company} posting.` : `No pending ${company} postings in your inbox.`,
+          note: evaluationBatchNote(company, candidates.map(({ block }) => block)) || (matches.length > 0 ? `Already evaluated every ${company} posting.` : `No pending ${company} postings in your inbox.`),
         };
       }
 
       const fire = (): DoneInfo => {
-        const batchId = pending.length > 1 ? genBatchId() : undefined;
-        const ids = pending
+        // Reclassify every posting before any launch, but only spend on workers
+        // that were selected when the confirmation card opened.
+        const selected = new Set(pending);
+        const current = postings.map((job) => ({ job, block: evaluationBlock(ctx.jobForUrl(job.url), rerun) }));
+        const eligible = current.filter(({ job, block }) => selected.has(job) && block === null).map(({ job }) => job);
+        const note = evaluationBatchNote(company, current.map(({ block }) => block));
+        const batchId = eligible.length > 1 ? genBatchId() : undefined;
+        const ids = eligible
           .map((j) =>
             ctx.startJob({
               title: `Evaluate · ${j.company}`,
@@ -199,13 +242,14 @@ const ACTIONS: Record<string, ActionDef> = {
             }),
           )
           .filter((x): x is string => !!x);
-        return { jobIds: ids, batchId };
+        return { jobIds: ids, batchId, note: note || (!eligible.length ? "These postings were already evaluated." : undefined) };
       };
 
-      if (pending.length <= AUTO_FIRE_MAX) return { status: "done", ...fire() };
+      if (!requiresBatchSpendConfirmation(pending.length)) return { status: "done", ...fire() };
+      const estimate = ctx.estimateCost?.("evaluate", pending.length) ?? {};
       return {
         status: "confirm",
-        summary: `Evaluate ${pending.length} ${company} postings? (~${pending.length} worker${pending.length > 1 ? "s" : ""})`,
+        summary: formatBatchSpendConfirmation(`Evaluate ${pending.length} ${company} postings`, pending.length, estimate),
         run: fire,
       };
     },
@@ -245,7 +289,7 @@ const ACTIONS: Record<string, ActionDef> = {
     run: (raw, ctx) => {
       const n = String(raw.n ?? "").trim();
       if (!n) return { status: "ignored", note: "need an application #" };
-      const app = ctx.applications.find((a) => a.n === n);
+      const app = applicationByNumber(ctx.applications, n);
       const id = ctx.startJob({ title: `CV PDF · ${app?.company ?? `#${n}`}`, subtitle: "tailored CV", kind: "pdf", input: n, page: `/pipeline/${n}` });
       return { status: "done", jobIds: id ? [id] : [] };
     },
@@ -258,13 +302,14 @@ const ACTIONS: Record<string, ActionDef> = {
       const status = String(raw.status ?? "").trim();
       const canon = CANON_STATUS.find((s) => s.toLowerCase() === status.toLowerCase());
       if (!n || !canon) return { status: "ignored", note: "need an application # and a canonical status" };
-      const app = ctx.applications.find((a) => a.n === n);
+      const app = applicationByNumber(ctx.applications, n);
       const label = app ? `${app.company} · ${app.role}` : `#${n}`;
       return {
         status: "confirm",
         summary: `Mark ${label} → ${canon}?`,
-        run: () => {
-          ctx.writeStatus(n, canon);
+        statusChange: { n, status: canon },
+        run: async () => {
+          await ctx.writeStatus(n, canon);
           return { note: `Marked #${n} as ${canon}.` };
         },
       };
@@ -295,10 +340,16 @@ const ACTIONS: Record<string, ActionDef> = {
   remember: {
     sideEffect: "write",
     run: (raw, ctx) => {
-      const fact = raw.fact;
-      if (!isStr(fact)) return { status: "ignored" };
-      ctx.rememberFact(String(fact).trim());
-      return { status: "done" };
+      const fact = isStr(raw.fact) ? normalizeMemoryFact(raw.fact) : "";
+      if (!fact) return { status: "ignored" };
+      return {
+        status: "confirm",
+        summary: `Save to your profile (modes/_profile.md): "${fact}"?`,
+        run: () => {
+          ctx.rememberFact(fact);
+          return {};
+        },
+      };
     },
   },
 
@@ -317,10 +368,40 @@ const ACTIONS: Record<string, ActionDef> = {
         status: "confirm",
         summary: `Save your profile?${bits ? ` (${bits})` : ""}`,
         run: () => {
-          ctx.writeProfile!(p as Record<string, unknown>);
-          if (p.roles?.length) ctx.writePortals?.(p.roles, p.location ? [p.location] : undefined);
-          return { note: "Profile saved — your matches will sharpen." };
+          const profile = ctx.writeProfile!(p as Record<string, unknown>);
+          const portals = p.roles?.length && ctx.writePortals ? ctx.writePortals(p.roles, p.location ? [p.location] : undefined) : null;
+          // Two writes, one card: when only one of them fails, the card also
+          // says the other one was saved.
+          const failure = Promise.all([profile, portals]).then(([profileFailure, portalsFailure]) => {
+            if (profileFailure && portalsFailure) return `${profileFailure} ${portalsFailure}`;
+            if (profileFailure) return portals ? `${profileFailure} Your scan targets were saved.` : profileFailure;
+            return portalsFailure ? `Your profile was saved. ${portalsFailure}` : null;
+          });
+          return { note: "Profile saved — your matches will sharpen.", failure };
         },
+      };
+    },
+  },
+
+  // Propose the user's PERSONALIZATION (modes/_profile.md: archetypes, framing,
+  // natural level, exit narrative, comp/location policy) → on confirm, section-safe write.
+  // This is the fourth onboarding prerequisite; without it doctor keeps warning
+  // that evaluations score against the template author's targeting.
+  setPersonalization: {
+    sideEffect: "write",
+    run: (raw, ctx) => {
+      if (!ctx.writePersonalization) return { status: "ignored", note: "personalization write unavailable here" };
+      const p = coercePersonalization(raw) as Record<string, unknown>;
+      const ids = Object.keys(p);
+      if (ids.length === 0) return { status: "ignored", note: "nothing to save" };
+      const labels = SECTIONS.filter((s) => ids.includes(s.id)).map((s) => s.heading.replace(/^## Your /, "").toLowerCase());
+      return {
+        status: "confirm",
+        summary: `Save your personalization? (${labels.join(", ")})`,
+        run: () => ({
+          note: "Personalization saved — evaluations now score against YOUR targeting.",
+          failure: ctx.writePersonalization!(p),
+        }),
       };
     },
   },
@@ -336,8 +417,7 @@ const ACTIONS: Record<string, ActionDef> = {
         status: "confirm",
         summary: `Set your scan targets to: ${roles.join(", ")}?`,
         run: () => {
-          ctx.writePortals!(roles, location);
-          return { note: "Scan targets updated." };
+          return { note: "Scan targets updated.", failure: ctx.writePortals!(roles, location) };
         },
       };
     },
