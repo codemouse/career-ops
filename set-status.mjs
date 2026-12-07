@@ -164,6 +164,7 @@ const USAGE = `Usage: node set-status.mjs <tracker#|company> <state> [--note "..
                      and unknown current states (used by the dashboard)
   --note "..."       Append to the Notes cell ("; "-separated, idempotent)
   --note=VALUE       Pass a literal note, including text beginning with --
+  --set-note "..."   Replace the Notes cell verbatim (freeform edit; not with --note/--replace-note)
   --replace-note "OLD" Replace whole OLD notes with --note text; fail if neither is present
   --role "..."       Disambiguate when several rows share the company (fuzzy match)
   --on YYYY-MM-DD    Real event date for the status-log entry (defaults to today —
@@ -238,8 +239,8 @@ function renderStatesSection() {
 
 const rawArgs = process.argv.slice(2);
 const positional = [];
-const flags = { note: null, replaceNote: null, role: null, on: null, row: null, report: null, reportLink: null, source: null, force: false, dryRun: false, undo: false, repairStatusLog: false, repairFollowup: false, detachJdArchive: false, json: false, expectTracker: null, expectRow: null, expectStatus: null };
-const VALUE_FLAGS = { '--note': 'note', '--replace-note': 'replaceNote', '--role': 'role', '--on': 'on', '--row': 'row', '--report': 'report', '--report-link': 'reportLink', '--source': 'source', '--expect-tracker': 'expectTracker', '--expect-row': 'expectRow', '--expect-status': 'expectStatus' };
+const flags = { note: null, setNote: null, replaceNote: null, role: null, on: null, row: null, report: null, reportLink: null, source: null, force: false, dryRun: false, undo: false, repairStatusLog: false, repairFollowup: false, detachJdArchive: false, json: false, expectTracker: null, expectRow: null, expectStatus: null };
+const VALUE_FLAGS = { '--note': 'note', '--replace-note': 'replaceNote', '--set-note': 'setNote', '--role': 'role', '--on': 'on', '--row': 'row', '--report': 'report', '--report-link': 'reportLink', '--source': 'source', '--expect-tracker': 'expectTracker', '--expect-row': 'expectRow', '--expect-status': 'expectStatus' };
 
 /**
  * Is the caller asking for help, rather than passing "--help" as a VALUE?
@@ -321,6 +322,9 @@ for (let i = 0; i < rawArgs.length; i++) {
   else { positional.push(a); }
 }
 
+if (flags.setNote !== null && (flags.note !== null || flags.replaceNote !== null)) {
+  failUsage('--set-note replaces the whole Notes cell and cannot be combined with --note or --replace-note');
+}
 if (flags.replaceNote !== null && (!cell(flags.replaceNote) || flags.note === null || !cell(flags.note))) {
   failUsage('--replace-note requires non-empty OLD and --note NEW values');
 }
@@ -335,7 +339,7 @@ const explicitSelector = flags.row !== null || flags.report !== null || flags.re
 
 if (flags.undo) {
   const conflicting = [
-    [flags.note !== null, '--note'], [flags.replaceNote !== null, '--replace-note'], [flags.on !== null, '--on'],
+    [flags.note !== null, '--note'], [flags.setNote !== null, '--set-note'], [flags.replaceNote !== null, '--replace-note'], [flags.on !== null, '--on'],
     [flags.repairStatusLog, '--repair-status-log'], [flags.repairFollowup, '--repair-followup'],
   ].filter(([set]) => set).map(([, name]) => name);
   if (conflicting.length) failUsage(`--undo cannot be combined with ${conflicting.join(', ')}`);
@@ -805,6 +809,10 @@ const note = flags.note != null
   ? cell(separator === '\t' ? flags.note.replace(/\t/g, ' ') : flags.note)
   : null;
 
+const setNote = flags.setNote != null
+  ? cell(separator === '\t' ? flags.setNote.replace(/\t/g, ' ') : flags.setNote)
+  : null;
+
 // ── advisory session-activity claim (#4532) ──────────────────────
 //
 // Concurrent sessions have no mutual awareness today: two sessions can each
@@ -868,7 +876,16 @@ try {
     }
   }
 
-  if (note) {
+  if (setNote != null) {
+    if (colmap.notes == null) {
+      failWith(EXIT_USAGE, 'no-notes-column', 'Tracker has no Notes column — cannot apply --set-note');
+    }
+    // An empty value clears the cell, which is a legitimate freeform edit.
+    if ((parts[colmap.notes] ?? '').trim() !== setNote) {
+      replaceCellValue(colmap.notes, setNote);
+      noteChanged = true;
+    }
+  } else if (note) {
     if (colmap.notes == null) {
       failWith(EXIT_USAGE, 'no-notes-column', 'Tracker has no Notes column — cannot apply --note');
     }
@@ -1135,6 +1152,7 @@ const result = {
   oldStatus,
   newStatus,
   ...(note != null ? { note } : {}),
+  ...(setNote != null ? { note: setNote, noteMode: 'replace' } : {}),
   ...(replacedNote !== null ? { replacedNote } : {}),
   ...(flags.dryRun ? { dryRun: true } : {}),
   // Fire the #1430 hook on an actual transition INTO Applied or an explicit
@@ -1163,7 +1181,7 @@ if (flags.json) {
   console.log(JSON.stringify(result, null, 2));
 } else {
   const verb = undone ? (flags.dryRun ? 'would undo' : 'undid') : flags.dryRun ? 'would set' : changed ? 'set' : 'already';
-  console.log(`✅ #${target.num} ${target.company} — ${target.role}: ${verb} ${oldStatus} → ${newStatus}${note ? ` (note: ${note})` : ''}`);
+  console.log(`✅ #${target.num} ${target.company} — ${target.role}: ${verb} ${oldStatus} → ${newStatus}${setNote != null ? ` (note set: ${setNote})` : note ? ` (note: ${note})` : ''}`);
   // Only when seeding did NOT happen. The advisory predates the seeding above
   // and asked the user to do by hand what now runs for them; leaving it
   // unconditional would read as a contradiction right under "Follow-up seeded".
