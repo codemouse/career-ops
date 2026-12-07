@@ -93,6 +93,12 @@
     "application:init": "node application-artifacts.mjs --init",
     "build:dashboard": "node build-dashboard.mjs",
     "serve:dashboard": "cd dashboard && go run .",
+    "serve:dashboard:quick": "node quick-dashboard/server.mjs",
+    "test:dashboard:evaluate-links": "node quick-dashboard/tests/evaluate-link-mapping.smoke.mjs",
+    "pdf:variants": "node export-resume-variants.mjs",
+    "linkedin:login": "node linkedin-login.mjs",
+    "linkedin:enrich": "node enrich-linkedin-pipeline.mjs",
+    "pipeline:enrich": "node enrich-pipeline.mjs",
     "postinstall": "node -e \"process.exit(['','0','false'].includes((process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD||'').toLowerCase())?1:0)\" || npx playwright install chromium || npx playwright install chromium || node -e \"console.warn('\\ncareer-ops: could not install Playwright Chromium. Everything else is installed; PDF generation and browser checks need it. Run: npx playwright install chromium')\"",
     "manifesto": "node manifesto.mjs"
   },
