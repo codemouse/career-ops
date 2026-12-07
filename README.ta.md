@@ -1,41 +1,71 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/wordmark-dark.svg"><img src="docs/wordmark-light.svg" alt="career-ops" width="250" height="56"></picture></p>
 
-<table align="center">
-<tr>
-<td align="center" valign="middle"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="72" height="72" alt="santifer"></a></td>
-<td valign="middle">
-<strong>மாதக்கணக்கில் CV அனுப்பினேன், பதில் மௌனம் மட்டுமே.</strong> அதனால் எனக்குத் தேவையான வடிகட்டியை நானே கட்டினேன்.<br>
-<strong>740 வேலை அறிவிப்புகள். 68 விண்ணப்பங்கள். 12 நேர்காணல்கள். 1 ஆஃபர்.</strong><br>
-இதன் முதல் பயனர் நான்தான். <strong>எனக்கு வேலை கிடைத்தது.</strong> பிறகு இதை ஓப்பன் சோர்ஸ் ஆக்கினேன்.
-</td>
-</tr>
-</table>
-
-<div align="center">
-<details>
-<summary>🌍 17 மொழிகளில் படிக்க</summary>
-<div align="center">
-
-[English](README.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (Brasil)](README.pt-BR.md) | [한국어](README.ko-KR.md) | [日本語](README.ja.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [Українська](README.ua.md) | [Русский](README.ru.md) | [Polski](README.pl.md) | [Dansk](README.da.md) | [தமிழ்](README.ta.md) | [العربية](README.ar.md) | [हिन्दी](README.hi.md) | [Türkçe](README.tr.md)
-
-</div>
-</details>
-</div>
+<p align="center">வேலை தேடலுக்கான ஓப்பன் சோர்ஸ் AI ஏஜென்ட்.</p>
 
 <p align="center">
-  நிறுவனங்கள் விண்ணப்பதாரர்களை வடிகட்ட AI-ஐ பயன்படுத்துகின்றன. <strong>நான் வேலை தேடுபவர்களுக்கு நிறுவனங்களை <em>தேர்ந்தெடுக்க</em> AI-ஐ வழங்கினேன்.</strong><br>
-  உங்கள் கணினியிலேயே, எந்த வேலைகள் உண்மையானவை, எவை உங்களுக்குப் பொருந்தும் என்று சொல்கிறது, மேலும் <strong>உங்கள் பெயரில் ஒருபோதும் விண்ணப்பிக்காது.</strong>
+  <a href="README.md">English</a> |
+  <a href="README.es.md">Español</a> |
+  <a href="README.de.md">Deutsch</a> |
+  <a href="README.fr.md">Français</a> |
+  <a href="README.pt-BR.md">Português (Brasil)</a> |
+  <a href="README.ko-KR.md">한국어</a> |
+  <a href="README.ja.md">日本語</a> |
+  <a href="README.cn.md">简体中文</a> |
+  <a href="README.zh-TW.md">繁體中文</a> |
+  <a href="README.ua.md">Українська</a> |
+  <a href="README.ru.md">Русский</a> |
+  <a href="README.pl.md">Polski</a> |
+  <a href="README.da.md">Dansk</a> |
+  <a href="README.nb.md">Norsk (bokmål)</a> |
+  <a href="README.ta.md">தமிழ்</a> |
+  <a href="README.ar.md">العربية</a> |
+  <a href="README.hi.md">हिन्दी</a> |
+  <a href="README.tr.md">Türkçe</a> |
+  <a href="README.vi.md">Tiếng Việt</a> |
+  <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<!-- The non-breaking spaces (&nbsp;) and word joiners (&#8288;) below decide where each line wraps on a phone. Keep them when editing. -->
+
+<p align="center"><a href="https://github.com/santifer"><img src="docs/avatar-santifer.png" width="48" height="48" align="middle" alt="Santiago Fernández de Valderrama Aparicio"></a>&nbsp;&nbsp;<a href="https://github.com/santifer"><strong>@santifer</strong></a> உருவாக்கியது,&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ta.md#builders"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/builders-stack-dark.svg"><img src="docs/builders-stack-light.svg" alt="" height="32" align="middle"></picture></a>&nbsp;&nbsp;<a href="https://github.com/career-ops-hq/career-ops/blob/main/README.ta.md#builders">800+ பங்களிப்பாளர்களுடன்</a></p>
+
+<p align="center">
+<strong>மாதக்கணக்கில் CV அனுப்பினேன், பதில் மௌனம்&nbsp;மட்டுமே.</strong><br>
+அதனால் எனக்குத் தேவையான வடிகட்டியை நானே&nbsp;கட்டினேன்.
 </p>
 
 <p align="center">
-  <a href="https://x.com/santifer/status/2041403685696053741"><img src="docs/demo.gif" alt="ஆசிரியரின் சொந்த வேலைத் தேடல்: ஒரு CV கூட அனுப்பப்படும் முன்பே சிவப்பில் "விண்ணப்பிக்க வேண்டாம்" எனக் குறிக்கப்பட்ட அறிவிப்புகள்" width="800"></a>
+<strong>740&nbsp;வேலை&nbsp;அறிவிப்புகள் மதிப்பிடப்பட்டன. 68&nbsp;விண்ணப்பங்கள். 12&nbsp;நேர்காணல்கள்.&nbsp;1&nbsp;ஆஃபர்.</strong><br>
+இதன் முதல் பயனர் நான்தான். எனக்கு வேலை&nbsp;கிடைத்தது. பிறகு&nbsp;இதை ஓப்பன்&nbsp;சோர்ஸ்&nbsp;ஆக்கினேன்.
 </p>
 
-<p align="center"><sub>அந்தச் சிவப்புத் தாவலே தயாரிப்பு. <em>விண்ணப்பிக்க வேண்டாம்.</em> <a href="https://santifer.io/career-ops-system">முழுக் கதை →</a></sub></p>
+<p align="center">
+ஒரு வேலையை ஒட்டுங்கள். உங்கள் கணினியிலேயே, அது இன்னும் திறந்திருக்கிறதா, உங்களுக்குப் பொருந்துகிறதா என்று&nbsp;சொல்கிறது.<br>
+உங்கள் CV-ஐத் தனிப்பயனாக்கி, உங்கள் பதில்களுக்கு வரைவு&nbsp;எழுதுகிறது. <strong>நீங்கள்&nbsp;Submit-ஐ&nbsp;அழுத்துகிறீர்கள்.</strong>
+</p>
+
+<p align="center">
+  <img src="docs/demo.gif" alt="career-ops dashboard-இல் ஆசிரியரின் சொந்த வேலைத் தேடல்: மதிப்பெண் இடப்பட்ட அறிவிப்புகள், ‘விண்ணப்பிக்க வேண்டாம்’ எனக் குறிக்கப்பட்டவற்றின் சிவப்பு எண்ணிக்கை, பிறகு ஒரு முழு மதிப்பீட்டு அறிக்கை" width="800">
+</p>
+
+<p align="center"><sub>என் சொந்தத் தேடல், பாதியில் இருந்தபோது, UI&nbsp;ஸ்பானிஷ்&nbsp;மொழியில்.</sub></p>
+
+<p align="center">
+  நிறுவனங்கள் விண்ணப்பதாரர்களை வடிகட்ட AI-ஐ பயன்படுத்துகின்றன.<br>
+  <strong>நான் வேலை தேடுபவர்களுக்கு நிறுவனங்களை&nbsp;<em>தேர்ந்தெடுக்க</em>&nbsp;AI-ஐ&nbsp;வழங்கினேன்.</strong>
+</p>
+
+<p align="center">
+  ஆறு மாதங்கள் கழித்து, <strong>அந்த வேலையை விட்டு&nbsp;விலகினேன்.</strong><br>
+  இப்போது நாங்கள் career-ops-ஐ உருவாக்குகிறோம், நீங்களும்&nbsp;உங்கள்&nbsp;வேலையைப்&nbsp;பெற.
+</p>
+
+<p align="center"><a href="#இப்போது-உங்கள்-முறை">ஒரு வேலையை வைத்து முயன்று&nbsp;பாருங்கள்&nbsp;↓</a> · <a href="https://santifer.io/career-ops-system">முழுக் கதையையும்&nbsp;படியுங்கள்&nbsp;→</a></p>
+<p align="center"><sub>டெர்மினலைப் பயன்படுத்த விருப்பமில்லையா? <a href="https://career-ops.org/waitlist?ref=readme-ta">வெப் பதிப்புக்கான காத்திருப்புப் பட்டியலில் சேருங்கள்&nbsp;→</a></sub></p>
 
 <br>
 
-<p align="center"><a href="HIRED.md"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsantifer%2Fcareer-ops%2Fmain%2Fdocs%2Fhired-count.json&query=%24.count&label=%F0%9F%8E%89%20HIRED%20WITH%20CAREER-OPS&suffix=%20verified&color=2ea44f&style=for-the-badge&labelColor=2b3137" alt="career-ops மூலம் வேலை கிடைத்தவர்கள்: சரிபார்க்கப்பட்ட எண்ணிக்கை"></a></p>
+<p align="center"><a href="HIRED.md"><img src="docs/hired-badge.svg" alt="Hired with career-ops: public stories on the record"></a></p>
 
 <p align="center">எனக்குப் பிறகு வந்தவர்கள், தங்களுக்கு எப்படி வேலை கிடைத்தது என்பதை எழுதி வைத்தார்கள்.</p>
 
@@ -45,16 +75,24 @@
 
 <p align="center"><sub>ஒவ்வொரு கார்டும் நீங்கள் திறக்கக்கூடிய பொது issue. உங்களுக்கும் கிடைத்ததா? <a href="https://github.com/career-ops-hq/career-ops/issues/new?template=i-got-hired.yml">உங்கள் கார்டை விடுங்கள் →</a></sub></p>
 
+<p align="center">⭐ <strong>career-ops உங்களுக்கு உதவியிருந்தால், ஒரு ஸ்டார் அடுத்தவர் இதைக் கண்டுபிடிக்க&nbsp;உதவும்.</strong></p>
+
 <br>
 
 <p align="center">
   <a href="https://wired.com.gr/article/to-ai-ergaleio-pou-fernei-epanastasi-ston-tropo-pou-psachnoume-douleia/" rel="noopener noreferrer nofollow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/press/wired-dark.svg"><img src="docs/press/wired.svg" alt="WIRED" height="32"></picture></a>
   &nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.businessinsider.com/how-i-built-tool-filter-job-listings-landed-head-ai-2026-4" rel="noopener noreferrer nofollow"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/press/business-insider-dark.svg"><img src="docs/press/business-insider.svg" alt="Business Insider" height="32"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://vercel.com/open-source-program"><img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" height="32"></a>
+</p>
+
+<p align="center">
+  <a href="https://trendshift.io/repositories/25195" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/25195" alt="GitHub Trending: #1 repository of the day (Trendshift)" width="250" height="55"></a>
   &nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.producthunt.com/products/santifer-io?utm_source=badge-featured&utm_medium=badge" rel="noopener noreferrer"><img src="docs/press/producthunt.svg" alt="Featured on Product Hunt" width="206" height="54"></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://trendshift.io/repositories/25195" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/25195" alt="GitHub Trending: #1 repository of the day (Trendshift)" width="250" height="55"></a>
 </p>
 
 ## இப்போது உங்கள் முறை
@@ -86,13 +124,19 @@ npx @santifer/career-ops init
 
 <br>
 
-பணியமர்த்தல் தானாகச் சரியாகாது. அதைக் கடந்து செல்பவர்களால் முடியும், அவர்கள் ஏற்கனவே அந்த அறையில் இருக்கிறார்கள்: குறிப்புகளை ஒப்பிட்டு, ஒருவருக்கொருவர் அமைப்புகளைச் சரிசெய்கிறார்கள். [சரிசெய்தல் எழுதப்படுவது இங்கேதான்](CONTRIBUTING.md). ஒரு அறை, கிளப் அல்ல. **சேர்ந்து கட்டுவோம்.**
+பணியமர்த்தல் தானாகச் சரியாகாது. அதைக் கடந்து செல்பவர்களால் முடியும், அவர்கள் ஏற்கனவே அந்த அறையில் இருக்கிறார்கள்: குறிப்புகளை ஒப்பிட்டு, ஒருவருக்கொருவர் அமைப்புகளைச் சரிசெய்கிறார்கள்.
 
-<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2F8pRpHETxa4%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&style=for-the-badge&labelColor=2b3137&logo=discord&logoColor=white" alt="Discord: career-ops சர்வரின் உறுப்பினர்களின் நேரடி எண்ணிக்கை"></a></p>
+<a id="builders"></a>
+
+<p align="center"><a href="CONTRIBUTING.md"><img src="https://warpchart.dev/api/builders?lang=ta" alt="பங்களிப்பாளர்களின் GitHub அவதார்களால் ஆன அசையும் சுவர்; ஏப்ரல் 2026 முதல் வந்த வரிசையில் நிரம்புகிறது, அடுத்த கட்டம் திறந்தே விடப்பட்டுள்ளது." width="100%"></a></p>
+
+[சரிசெய்தல் எழுதப்படுவது இங்கேதான்](CONTRIBUTING.md). ஒரு அறை, கிளப் அல்ல. **சேர்ந்து கட்டுவோம்.**
+
+<p align="center"><a href="https://discord.gg/8pRpHETxa4"><img src="docs/discord-badge.svg" alt="Discord: career-ops சர்வரின் உறுப்பினர்களின் நேரடி எண்ணிக்கை"></a></p>
 
 ## ஆதரவாளர்கள்
 
-career-ops விண்ணப்பதாரர்களுக்கு எப்போதும் இலவசம். கீழே உள்ள நிறுவனங்கள் பராமரிப்பாளரின் நேரத்திற்கு நிதியளித்து, அதை அப்படியே வைத்திருக்கின்றன.
+career-ops விண்ணப்பதாரர்களுக்கு எப்போதும் இலவசம். இந்த நிறுவனங்கள் இந்தத் திட்டத்திற்கு நிதியுதவி அளிக்கின்றன:
 
 <p align="center">
   <a href="https://serpapi.com/career-ops-org" title="SerpApi"><img src="docs/sponsors/serpapi.svg" alt="SerpApi" height="48"></a>
@@ -106,7 +150,7 @@ career-ops விண்ணப்பதாரர்களுக்கு எப�
 
 ஒரு வேலையை ஒட்டுங்கள். அந்த இரவு அதற்குத் தகுமா என்று சொல்கிறது.
 
-- **போலியா அல்லது காலாவதியா?** நீங்கள் ஒரு வார்த்தை எழுதும் முன்பே பேய் வேலைகளையும் மோசடிகளையும் குறிக்கிறது.
+- **இன்னும் திறந்திருக்கிறதா?** நீங்கள் ஒரு வார்த்தை எழுதும் முன்பே, அந்த அறிவிப்பு இன்னும் செயலில் இருக்கிறதா என்று சரிபார்க்கிறது.
 - **உங்களுக்கானது இல்லையா?** உங்கள் உண்மையான CV-க்கு எதிராகப் பணியை மதிப்பிட்டு, பொருத்தம் குறைவென்றால் தவிர்க்கச் சொல்கிறது. நீங்கள் அதை மீறலாம்.
 - **தகுமா?** CV, கவர் லெட்டர், பதில்கள் ஆகியவற்றின் வரைவை எழுதுகிறது. நீங்கள் படிக்கிறீர்கள். நீங்கள் அனுப்புகிறீர்கள்.
 - **யாரிடம் பேசுவது?** அந்த நபரைக் கண்டுபிடித்து, செய்தியின் வரைவை எழுதுகிறது. அதை ஒருபோதும் அனுப்புவதில்லை.
@@ -124,18 +168,18 @@ career-ops விண்ணப்பதாரர்களுக்கு எப�
 - **வெளியே தரவு அனுப்புவது.** டெலிமெட்ரி இல்லை, எங்கள் பேக்எண்ட் இல்லை. உங்கள் CV உங்கள் கணினியிலிருந்து நீங்கள் தேர்ந்தெடுத்த AI வழங்குநருக்கு மட்டுமே செல்லும், வேறு எங்கும் இல்லை. ஒரே பொதுப் பதிவு இந்த ரெப்போ தான்: `HIRED.md` மற்றும் அதன் issues.
 - **4.0/5-க்குக் கீழே விண்ணப்பிக்கத் தூண்டுவது.** வேண்டாம் என்று சொல்லும். நீங்கள் மீறலாம், அதையும் அது சொல்லும்.
 
-உங்கள் CV-ஐ மறுவடிவமைக்கும்; ஒருபோதும் புனையக்கூடாது. இன்று இந்த விதி ப்ராம்ப்ட்களில் இருக்கிறது, இன்னும் கோடில் கட்டாயப்படுத்தும் சோதனையாக இல்லை. அனுப்பும் முன் ஒவ்வொரு CV-ஐயும் படியுங்கள். விவரங்கள் [FAQ](#அடிக்கடி-கேட்கப்படும்-கேள்விகள்-faq)-இல்.
+உங்கள் CV-ஐ மறுவடிவமைக்கும்; ஒருபோதும் புனையக்கூடாது. உங்கள் CV-இலும் article digest-இலும் இல்லாத எண்களோ தகவல்களோ கொண்ட PDF-ஐ கோடில் உள்ள ஒரு சோதனை தடுக்கிறது, ஆனால் மாற்றி எழுதப்பட்ட ஒவ்வொரு வரியையும் அந்தச் சோதனையால் இன்னும் மதிப்பிட முடியாது. அனுப்பும் முன் ஒவ்வொரு CV-ஐயும் படியுங்கள். விவரங்கள் [FAQ](#அடிக்கடி-கேட்கப்படும்-கேள்விகள்-faq)-இல்.
 
 ## Features
 
 | Feature                  | விளக்கம்                                                                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **A-H மதிப்பீடு**        | பதவிச் சுருக்கம், CV பொருத்தம் (இந்த விளம்பரத்திற்கு ஒவ்வொரு தேவையும் எவ்வளவு முக்கியம், அந்த எடை JD-யின் சொற்களிலிருந்தா, அதன் கட்டமைப்பிலிருந்தா அல்லது ஒரு மதிப்பீட்டிலிருந்தா என்பது தேவைவாரியாகக் குறிக்கப்படும்; ஒரு மதிப்பீடு ஒருபோதும் உச்ச நிலையில் இருக்காது), நிலை உத்தி, சம்பள ஆய்வு, தனிப்பயனாக்கம், நேர்காணல் தயாரிப்பு (STAR+R), மேலும் மோசடிகளையும் போலி வேலைகளையும் கண்டறியும் பகுதி G நம்பகத்தன்மை சோதனை, மற்றும் விசா ஸ்பான்சர்ஷிப் இல்லை என வெளிப்படையாகக் கூறும் JD-ஐ கடுமையான தடையாகக் குறிக்கும் பணி அனுமதி சமிக்ஞை |
+| **A-H மதிப்பீடு**        | பதவிச் சுருக்கம், CV பொருத்தம் (இந்த விளம்பரத்திற்கு ஒவ்வொரு தேவையும் எவ்வளவு முக்கியம், அந்த எடை JD-யின் சொற்களிலிருந்தா, அதன் கட்டமைப்பிலிருந்தா அல்லது ஒரு மதிப்பீட்டிலிருந்தா என்பது தேவைவாரியாகக் குறிக்கப்படும்; ஒரு மதிப்பீடு ஒருபோதும் உச்ச நிலையில் இருக்காது), நிலை உத்தி, சம்பள ஆய்வு, தனிப்பயனாக்கம், நேர்காணல் தயாரிப்பு (STAR+R), மேலும் பகுதி G நம்பகத்தன்மை சோதனை (இன்னும் திறந்திருக்கிறதா, இது மறுபதிவா: கவனிப்புகள், தீர்ப்புகள் அல்ல), மற்றும் விசா ஸ்பான்சர்ஷிப் இல்லை என வெளிப்படையாகக் கூறும் JD-ஐ கடுமையான தடையாகக் குறிக்கும் பணி அனுமதி சமிக்ஞை |
 | **Human-in-the-Loop**    | AI மதிப்பிட்டுப் பரிந்துரைக்கிறது, நீங்கள் முடிவெடுத்துச் செயல்படுகிறீர்கள். அமைப்பு ஒருபோதும் விண்ணப்பத்தைச் சமர்ப்பிக்காது: இறுதி முடிவு எப்போதும் உங்களுடையது <!-- hitl: absolute guarantee. Do not add "automatically", "by itself", "without your permission" or any other hedge when translating this row. -->               |
-| **ATS PDF உருவாக்கம்**   | Space Grotesk + DM Sans வடிவமைப்புடன் keyword-injected CV-கள்                                                                             |
+| **ATS PDF உருவாக்கம்**   | ATS படிக்கக்கூடிய CV-கள், உங்கள் சொந்த அனுபவத்திலிருந்து ஒவ்வொரு JD-க்கும் ஏற்பத் தனிப்பயனாக்கப்பட்டவை, Space Grotesk + DM Sans வடிவமைப்பில் |
 | **Cover Letter உருவாக்கி** | ஆய்வு அடிப்படையிலான cover letter-கள்: keyword பிரதிபலிப்பு, நான்கு ஊடாடும் கோணக் கேள்விகள் (ஏன்/சிக்கல்கள்/அணுகுமுறை/தொனி), சாட்டில் வரைவு ஒப்புதல், CV-களுக்கான அதே HTML + Playwright பைப்லைன் மூலம் A4 PDF. ஒவ்வொரு மதிப்பீட்டிலும் தானாக வரைவு; `/career-ops cover` மூலம் தேவைப்படும்போது முடித்து உருவாக்குங்கள் |
 | **CV-க்கு அப்பால்**      | நிறுவன ஆய்வு ([`deep`](modes/deep.md)) AI உத்தி, சமீபத்திய நகர்வுகள், பொறியியல் கலாச்சாரம், உங்கள் சுயவிவரம் எடுக்க வேண்டிய கோணம் ஆகியவற்றை வெளிக்கொணர்கிறது. தொடர்பு கண்டறிதல் ([`contacto`](modes/contacto.md)) தொடர்புகொள்ளத் தகுந்த hiring manager, ரிக்ரூட்டர் அல்லது குழு உறுப்பினரை அடையாளம் கண்டு, ஒவ்வொரு தொடர்பு வகைக்கும் ஏற்ப ≤300 எழுத்துகளிலான LinkedIn செய்தியை வரைகிறது. முறையான விண்ணப்ப மின்னஞ்சல் வரைவுகள் ([`email`](modes/email.md)) மதிப்பிடப்பட்ட அறிக்கையையோ ஒட்டப்பட்ட JD-ஐயோ தலைப்பு, உடல், இணைப்புப் பட்டியலாக மாற்றுகின்றன; எதையும் அனுப்பாமல், சமர்ப்பிக்காமல், கிளிக் செய்யாமல். விண்ணப்பம் உங்களை வரிசையில் சேர்க்கும்; ஆய்வு உங்களுக்கு ஒரு உரையாடலைப் பெற்றுத் தரும். |
-| **முறை பகுப்பாய்வு**     | நிராகரிப்பு முறைகளும் ATS சேனல்வாரி முன்னேற்ற விகிதங்களும் (`analyze-patterns.mjs`), முழுத் தேடலின் funnel புள்ளிவிவரங்கள் (`stats.mjs`), மறுபதிவு/போலி வேலை கண்டறிதல் (`detect-reposts.mjs`) |
+| **முறை பகுப்பாய்வு**     | நிராகரிப்பு முறைகளும் ATS சேனல்வாரி முன்னேற்ற விகிதங்களும் (`analyze-patterns.mjs`), முழுத் தேடலின் funnel புள்ளிவிவரங்கள் (`stats.mjs`), மறுபதிவுகளைக் கண்டறிதல், அவை ghost job-இன் அறிகுறியாக இருக்கலாம் (`detect-reposts.mjs`) |
 
 <details>
 <summary><b>இது செய்யும் மற்ற அனைத்தும்</b></summary>
@@ -143,10 +187,10 @@ career-ops விண்ணப்பதாரர்களுக்கு எப�
 | Feature                  | விளக்கம்                                                                                                                                 |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Auto-Pipeline**        | ஒரு URL-ஐ ஒட்டுங்கள்; முழு மதிப்பீடு + PDF + tracker பதிவு பெறுங்கள்                                                                       |
-| **நேர்காணல் கதை வங்கி**  | மதிப்பீடுகள் முழுவதும் STAR+Reflection கதைகளைச் சேகரிக்கிறது: எந்த நடத்தை சார்ந்த கேள்விக்கும் பதிலளிக்கும் 5-10 முதன்மைக் கதைகள்            |
+| **நேர்காணல் கதை வங்கி**  | மதிப்பீடுகள் முழுவதும் STAR+Reflection கதைகளைச் சேகரிக்கிறது: உங்களிடம் கேட்கப்படும் நடத்தை சார்ந்த கேள்விகளுக்கு ஏற்ப நீங்கள் மாற்றியமைக்கக்கூடிய 5-10 முதன்மைக் கதைகள் |
 | **பேச்சுவார்த்தை ஸ்கிரிப்ட்கள்** | சம்பளப் பேச்சுவார்த்தை கட்டமைப்புகள், புவியியல் தள்ளுபடிக்கு எதிர்வாதம், போட்டி வாய்ப்புகளை நெம்புகோலாகப் பயன்படுத்துதல்                  |
 | **விண்ணப்ப மின்னஞ்சல் வரைவுகள்** | அறிக்கை அல்லது ஒட்டப்பட்ட JD-யிலிருந்து ரிக்ரூட்டர்/பரிந்துரை/நேரடி விண்ணப்பத்திற்கான முறையான மின்னஞ்சல்கள்: தலைப்பு, இணைப்புகள் சரிபார்ப்புப் பட்டியல், ஆதாரத்துடன் கூடிய பொருத்தப் புள்ளிகள், சுயவிவர அடிப்படையிலான தொடர்புத் தகவல். வரைவு மட்டுமே: career-ops ஒருபோதும் அனுப்பாது, சமர்ப்பிக்காது, எதையும் கிளிக் செய்யாது. |
-| **தள ஸ்கேனர்**           | 100+ நிறுவனங்கள் முன்கூட்டியே அமைக்கப்பட்டுள்ளன (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound முழுவதும் தனிப்பயன் வினவல்கள் |
+| **தள ஸ்கேனர்**           | 100+ நிறுவனங்கள் முன்கூட்டியே அமைக்கப்பட்டுள்ளன (Anthropic, OpenAI, ElevenLabs, Retool, n8n...) + Ashby, Greenhouse, Lever, Wellfound முழுவதும் தனிப்பயன் வலைத் தேடல் வினவல்கள் |
 | **நிதி பெற்ற நிறுவனங்களைக் கண்டறிதல்** | முதலில் மதிப்பாய்வு செய்யும் `company:funded` கட்டளை, கட்டமைக்கப்பட்ட பொது ஊட்டங்களிலிருந்து சமீபத்தில் நிதி பெற்ற நிறுவனங்களையும் மூல நோயறிதல்களையும் உங்கள் தரவைத் திருத்தாமல் காட்டுகிறது |
 | **தொகுப்புச் செயலாக்கம்** | Headless CLI workers (`claude -p` / `opencode run`) மூலம் இணையான மதிப்பீடு                                                                |
 | **Dashboard TUI**        | உங்கள் பைப்லைனை உலாவ, வடிகட்ட, வரிசைப்படுத்த டெர்மினல் UI                                                                                  |
@@ -158,9 +202,13 @@ career-ops விண்ணப்பதாரர்களுக்கு எப�
 
 </details>
 
+## எப்படி செயல்படுகிறது
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg"><img src="docs/how-it-works-light.svg" alt="How it works: you paste a job URL or description. Archetype Detection classifies it as LLMOps, Agentic, PM, SA, FDE or Transformation. The A-H Evaluation reads cv.md and covers match, gaps, comp research, STAR stories and legitimacy. It produces a report (reports/*.md), the tailored CV in the format set by cv.output_format — a PDF by default — and a tracker entry (data/applications.md)." width="760"></picture></p>
+
 ## Quick Start
 
-**விரைவான வழி: ஒரே கட்டளை:**
+**விரைவான வழி, ஒரே கட்டளையில்:**
 
 ```bash
 npx @santifer/career-ops init
@@ -168,7 +216,7 @@ npx @santifer/career-ops init
 
 > 💡 `npx` [Node.js](https://nodejs.org)-உடன் வருகிறது: எதையும் global-ஆக நிறுவாமல்
 > நிறுவியை ஒரு முறை இயக்குகிறது. Node இன்னும் இல்லையா? முதலில் அதை நிறுவுங்கள்.
-> (ஏற்கனவே Claude Code / Gemini / Codex CLI பயன்படுத்துகிறீர்களா? அப்படியானால் ஏற்கனவே உங்களிடம் உள்ளது.)
+> (ஏற்கனவே Claude Code / Codex CLI பயன்படுத்துகிறீர்களா? அப்படியானால் ஏற்கனவே உங்களிடம் உள்ளது.)
 
 இது சமீபத்திய வெளியீட்டை `./career-ops`-இல் clone செய்து dependencies-ஐ நிறுவுகிறது. பிறகு:
 
@@ -186,18 +234,13 @@ claude   # or codex / qwen / opencode / agy / grok — open your AI CLI here
 git clone https://github.com/career-ops-hq/career-ops.git
 cd career-ops && npm install
 npx playwright install chromium   # only needed for PDF generation
+# On a non-Debian/Ubuntu Linux distro (Fedora, Arch, ...), Chromium's system
+# libraries aren't installed by the line above — install them yourself with
+# your distro's package manager if PDF generation fails to launch the browser
+# (Playwright's own docs list the required libraries per platform).
 
-# 2. Check setup
-npm run doctor                     # Validates all prerequisites
-
-# 3. Configure
-cp config/profile.example.yml config/profile.yml  # Edit with your details
-cp templates/portals.example.yml portals.yml       # Customize companies
-
-# 4. Add your CV
-# Create cv.md in the project root with your CV in markdown
-
-# 5. Open your AI CLI in this directory
+# 2. Open your AI CLI in this directory. On first launch it walks you
+#    through setup (your CV, profile and target roles) by chatting
 claude   # or codex / opencode / qwen / agy / grok
 
 # Then ask your CLI to adapt the system to you:
@@ -206,14 +249,9 @@ claude   # or codex / opencode / qwen / agy / grok
 # "Add these 5 companies to portals.yml"
 # "Update my profile with this CV I'm pasting"
 
-# 6. Start using
-# Paste a job URL or JD text to trigger auto-pipeline
-# If your CLI supports slash commands, use /career-ops (or its CLI-specific alias)
-# In Codex, ask for the same mode in plain language, e.g.:
-# "Run the career-ops scan mode"
-# "Run the career-ops pipeline mode for data/pipeline.md"
-# "Run the career-ops pdf mode for the latest evaluated role"
-# "Run the career-ops tracker mode and summarize the current statuses"
+# 3. Start using
+# auto-pipeline-ஐத் தொடங்க ஒரு வேலை URL-ஐயோ JD உரையையோ ஒட்டுங்கள்.
+# மற்ற எல்லா mode-களும், அவற்றை உங்கள் CLI-இல் எப்படிக் கேட்பது என்பதும்: கீழே Usage பகுதியைப் பாருங்கள்.
 ```
 
 </details>
@@ -224,11 +262,16 @@ claude   # or codex / opencode / qwen / agy / grok
 npm i -g @santifer/career-ops
 ```
 
-இது `career-ops` binary-ஐ global-ஆக நிறுவுகிறது, எனவே `npx` வழியாக அல்லாமல் நேரடியாக இயக்கலாம். ஒரு project directory-ஐ உருவாக்கும் `npx @santifer/career-ops init`-ஐப் போலன்றி, global நிறுவல் உங்கள் டெர்மினலில் எங்கும் கிடைக்கும் நிரந்தர `career-ops` கட்டளையைத் தருகிறது.
+இது `career-ops` binary-ஐ global-ஆக நிறுவுகிறது, எனவே `npx` இல்லாமல் `career-ops init [folder]`-ஐ இயக்கலாம். `init` மட்டுமே அதன் ஒரே கட்டளை: அது ஒரு workspace-ஐ அமைக்கிறது; அதன் பிறகு எல்லா வேலையும் இந்த binary வழியாக அல்ல, உங்கள் AI கோடிங் CLI-க்குள் நடக்கிறது (கீழே Usage பார்க்கவும்).
 
 **எதைப் பயன்படுத்த வேண்டும்?**
 - `npx @santifer/career-ops init`: முதல் பயன்பாட்டிற்கு சிறந்தது; தனி project folder-ஐ உருவாக்குகிறது.
-- `npm i -g @santifer/career-ops`: project folder ஏற்கனவே இருந்து, career-ops கட்டளைகளை நேரடியாக இயக்க விரும்பும்போது சிறந்தது.
+- `npm i -g @santifer/career-ops`: `npx` வடிவத்தை விட `career-ops init` என்று தட்டச்சு செய்ய விரும்பினால். இது வேறு எந்தக் கட்டளையையும் சேர்க்காது.
+
+### இயக்க வேறு வழிகள்
+
+- **எந்த folder-இலிருந்தும், Claude Code plugin ஆக:** [docs/CLAUDE_PLUGIN.md](docs/CLAUDE_PLUGIN.md).
+- **AI CLI இல்லாமல்:** தனித்து இயங்கும் Gemini, Ollama மற்றும் OpenAI-இணக்கமான script-கள் ஒரு JD-ஐத் தாமாகவே மதிப்பிடும். [docs/SCRIPTS.md](docs/SCRIPTS.md#geminieval--ollamaeval--openaieval) பார்க்கவும்.
 
 > **இந்த அமைப்பு உங்கள் AI கோடிங் CLI-யாலேயே தனிப்பயனாக்கப்பட வடிவமைக்கப்பட்டது.** Modes, archetypes, scoring weights, பேச்சுவார்த்தை ஸ்கிரிப்ட்கள்: மாற்றச் சொன்னால் போதும். அது பயன்படுத்தும் அதே கோப்புகளையே படிக்கிறது, எனவே எதைத் திருத்த வேண்டும் என்பது அதற்குச் சரியாகத் தெரியும்.
 
@@ -236,174 +279,124 @@ npm i -g @santifer/career-ops
 
 ## Usage
 
-career-ops ஒரு பகிரப்பட்ட command router-ஐப் பயன்படுத்துகிறது. Slash கட்டளைகளைப் பதிவு செய்யும் CLI-களில் இது இப்படித் தெரியும்:
+உங்கள் AI CLI-இல் ஒரு வேலை URL-ஐயோ விவரத்தையோ ஒட்டுங்கள். இணைப்புடன் உள்ள வேலை அறிவிப்பு இன்னும் திறந்திருக்கிறதா என career-ops சரிபார்க்கும் (ஒட்டிய உரைக்குச் சரிபார்க்க இணைப்பு இல்லை), உங்கள் CV-க்கு எதிராக மதிப்பெண் இடும், ஒரு report எழுதும், உங்கள் CV-ஐ ஏற்றவாறு தயாரிக்கும் (இயல்பாக PDF), உங்கள் tracker-இல் ஒரு வரியைச் சேர்க்கும். பெரும்பாலான நாட்களுக்கு இது போதும். மற்றதெல்லாம் பெயர் சொல்லிக் கேட்கும் mode-கள். ஒரு வேலை அறிவிப்பைப் படிக்க முடியாவிட்டால், pipeline நின்று உரையை ஒட்டவோ ஒரு திரைப்பிடிப்பைப் பகிரவோ சொல்லும்.
 
-```
-/career-ops           → கிடைக்கும் அனைத்து கட்டளைகளையும் காட்டு
-/career-ops {JD}      → AUTO-PIPELINE: மதிப்பீடு + அறிக்கை + PDF + tracker (உரை அல்லது URL ஒட்டவும்)
-/career-ops pipeline  → inbox-இல் நிலுவையிலுள்ள URL-களைச் செயலாக்கு (data/pipeline.md)
-/career-ops oferta    → மதிப்பீடு மட்டும், A முதல் H வரையிலான பகுதிகள் (தானியங்கி PDF இல்லை)
-/career-ops ofertas   → பல வாய்ப்புகளை ஒப்பிட்டுத் தரவரிசைப்படுத்து
-/career-ops contacto  → LinkedIn power move: தொடர்புகளைக் கண்டறி + செய்தி வரைவு
-/career-ops deep      → நிறுவனம் பற்றிய ஆழமான ஆய்வு ப்ராம்ப்ட்
-/career-ops interview-prep → நிறுவனத்திற்கே உரிய நேர்காணல் தயாரிப்பு ஆவணத்தை உருவாக்கு
-/career-ops interview    → ஊடாடும் சுயவிவர/CV onboarding நேர்காணல்
-/career-ops eu-swe    → CV/apply/interview-க்கு முன் ஐரோப்பிய SWE விண்ணப்பத்தை அளவீடு செய்
-/career-ops eu-fintech → Product Manager பதவிகளுக்காக 21 EU fintech தளங்களை ஸ்கேன் செய் (token இல்லை)
-/career-ops interview/plan → வரவிருக்கும் நேர்காணலுக்கு நேரப் பிரிவுகளிலான தயாரிப்புத் திட்டம்
-/career-ops interview/practice → பயிற்சி நேர்காணல், பின்னூட்டத்துடன் ஒரு நேரத்தில் ஒரு கேள்வி
-/career-ops interview/debrief → நேர்காணலுக்குப் பிந்தைய ஆய்வு: இடைவெளிகளை மூடு, அடுத்த சுற்றைக் கணி
-/career-ops interview-redflag → நிறுவனத்தில் சேரும் முன் முதலாளியின் எச்சரிக்கை அறிகுறிகளை ஆய்வு செய்
-/career-ops pdf       → PDF மட்டும், ATS-optimized CV
-/career-ops text      → தனிப்பயனாக்கப்பட்ட markdown CV (cv.md-ஐப் பிரதிபலிக்கும், PDF இல்லை)
-/career-ops latex     → CV-ஐ LaTeX/Overleaf .tex ஆக export செய்
-/career-ops latex-tex → உங்கள் சொந்த resume.tex-ஐ அதே இடத்தில் தனிப்பயனாக்கு (opt-in; cv.md இயல்பாகவே இருக்கும்)
-/career-ops cover     → Cover letter: தனி JD ஒட்டல் அல்லது /career-ops cover {slug}
-/career-ops email     → முறையான விண்ணப்ப மின்னஞ்சல் வரைவு (வரைவு மட்டும்; ஒருபோதும் அனுப்பாது, சமர்ப்பிக்காது, கிளிக் செய்யாது)
-/career-ops add       → உங்கள் CV-இல் ஒரு project/paper/பதவியைச் சேர் (fetch + preview + confirm)
-/career-ops expand    → சுயவிவர இணைப்புகளிலிருந்து விடுபட்ட திறன்களைத் தானாகக் கண்டறிந்து சேர்
-/career-ops training  → North Star-ஐ வைத்து course/cert-ஐ மதிப்பிடு
-/career-ops project   → Portfolio project யோசனையை மதிப்பிடு
-/career-ops tracker   → விண்ணப்ப நிலை மேலோட்டம்
-/career-ops agent-inbox → அடுத்த அமர்வுக்கான கோரிக்கைகளை வரிசையில் சேர்/வெளியேற்று (data/agent-inbox.md)
-/career-ops apply     → நேரடி விண்ணப்ப உதவியாளர் (படிவத்தைப் படித்து + பதில்களை உருவாக்கும்)
-/career-ops scan      → தளங்களை ஸ்கேன் செய்து புதிய வாய்ப்புகளைக் கண்டறி
-/career-ops discover  → நிறுவனப் பட்டியலை ஸ்கேன் செய்யக்கூடிய ATS boards ஆகத் தீர்த்து portals.yml-இல் சேர் (token இல்லை)
-/career-ops batch     → இணையான workers மூலம் தொகுப்புச் செயலாக்கம்
-/career-ops patterns  → நிராகரிப்பு முறைகளை ஆய்வு செய்து இலக்கை மேம்படுத்து
-/career-ops offer-prep → பெற்ற offer/ஒப்பந்தத்தை விண்ணப்பதாரருடன் படி: விதிகள் வழியாக நடை + வழக்கறிஞர் கேள்விகள் (சட்ட ஆலோசனை அல்ல)
-/career-ops titles    → தேடலை விரிவாக்க உங்கள் CV-யிலிருந்து தொடர்புடைய பதவிப் பெயர்களைப் பரிந்துரை
-/career-ops upskill   → உங்கள் மதிப்பிடப்பட்ட அறிக்கைகளிலிருந்து ஒட்டுமொத்த திறன் இடைவெளி பகுப்பாய்வு
-/career-ops followup  → தொடர்பு கால அளவு tracker: தாமதமானவற்றைக் குறி, வரைவுகளை உருவாக்கு
-/career-ops reply-watch → முதலாளியின் பதில்களை வகைப்படுத்தி tracker புதுப்பிப்புகளைப் பரிந்துரை
-/career-ops outcome   → விண்ணப்ப முடிவைப் பதிவு செய்து artifacts-ஐ காப்பகப்படுத்து
-/career-ops calibrate → ஆலோசனை அறிக்கை: உங்கள் மதிப்பீட்டு மதிப்பெண்கள் உண்மையான முடிவுகளைக் கணிக்கின்றனவா? /outcome தரவைப் படிக்கும்; scoring-ஐ ஒருபோதும் மாற்றாது
-/career-ops update    → diff preview + compat check உடன் career-ops அமைப்புக் கோப்புகளைப் புதுப்பி
-```
+### ஒரு mode-ஐக் கேட்பது எப்படி
 
-அல்லது ஒரு வேலை URL-ஐயோ விளக்கத்தையோ நேரடியாக ஒட்டுங்கள்: career-ops தானாகக் கண்டறிந்து முழு பைப்லைனை இயக்கும்.
+| CLI | `scan`-ஐக் கேட்பது எப்படி |
+| --- | --- |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
+| Pi | `/skill:career-ops scan` |
+| Codex, Qwen, Cursor அல்லது ஆதரிக்கப்படும் வேறு எந்த CLI | சாதாரண மொழியில்: "Run the career-ops scan mode" |
 
-Codex-இல் slash கட்டளைகள் உத்தரவாதமில்லை. அதற்குப் பதிலாக அதே mode பெயர்களை ஒரு ப்ராம்ப்டில் பயன்படுத்துங்கள், அல்லது `codex exec` மூலம் அழைக்கவும்.
+பின்னால் எதுவும் இல்லாத `/career-ops` கட்டளை மெனுவைக் காட்டும் அதைப் பயன்படுத்தும் CLI-களில். சாதாரண மொழி ஆதரிக்கப்படும் எல்லா CLI-களிலும் வேலை செய்யும். Claude Code plugin ஆக இருந்தால் கட்டளை `/career-ops:career-ops`.
 
-## எப்படி செயல்படுகிறது
+இவை அனைத்தும் ஒரே router-ஆன `.agents/skills/career-ops/SKILL.md`-ஐயும் அதே `modes/*.md` கோப்புகளையும் பகிர்கின்றன; எனவே எந்த CLI-யும் கோரிக்கையை ஒரே மாதிரி வழிநடத்தும் (உலாவியை அதிகம் பயன்படுத்தும் mode-களுக்கு Playwright கருவிகளும் தேவை). Codex-இல் slash கட்டளைகளுக்கு உத்தரவாதம் இல்லை: சாதாரண மொழியில் கேளுங்கள், அல்லது `codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"` மூலம் ஒரு prompt-ஐ headless-ஆக இயக்குங்கள் ([docs/CODEX.md](docs/CODEX.md)). ஆதரிக்கப்படும் ஒவ்வொரு CLI-யிலும் இதை எப்படி இயக்குவது, headless கட்டளை உள்ள CLI-களுக்கு அந்தக் கட்டளைகள், CLI-வாரியான அமைப்புக் குறிப்புகள் ஆகியவை [docs/SUPPORTED_CLIS.md](docs/SUPPORTED_CLIS.md)-இல் உள்ளன.
 
-```
-You paste a job URL or description
-        │
-        ▼
-┌──────────────────┐
-│  Archetype       │  Classifies: LLMOps / Agentic / PM / SA / FDE / Transformation
-│  Detection       │
-└────────┬─────────┘
-         │
-┌────────▼─────────┐
-│  A-H Evaluation  │  Match, gaps, comp research, STAR stories, legitimacy
-│  (reads cv.md)   │
-└────────┬─────────┘
-         │
-    ┌────┼────┐
-    ▼    ▼    ▼
- Report  PDF  Tracker
-  .md   .pdf  entry
-```
+### அன்றாடக் கட்டளைகள்
 
-## Antigravity CLI Integration
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| *URL அல்லது JD-ஐ ஒட்டு* | முழு pipeline: வேலை அறிவிப்பு இன்னும் திறந்திருக்கிறதா எனச் சரிபார்த்தல் (URL-களுக்கு மட்டும்), A-G மதிப்பீடு மற்றும் உயர் மதிப்பெண்ணில் H, report, ஏற்றவாறு தயாரித்த CV (இயல்பாக PDF), tracker வரி |
+| `scan` | உங்கள் portal-களில் புதிய அறிவிப்புகளைத் தேடி inbox-இல் (`data/pipeline.md`) சேர் |
+| `pipeline` | inbox-இல் காத்திருக்கும் URL-களைச் செயலாக்கு (standard, premium நிலைகள் தெளிவாகப் பொருந்தாதவற்றைத் தவிர்க்கலாம்) |
+| `apply` | ஒரு விண்ணப்பப் படிவத்தை உங்களுடன் சேர்ந்து, புலம் புலமாக நிரப்பு. Submit-க்கு முன் நின்றுவிடும் |
+| `tracker` | ஒவ்வொரு விண்ணப்பமும் எந்த நிலையில் உள்ளது |
+| `followup` | எந்த விண்ணப்பங்களுக்கு follow-up செய்ய வேண்டும், வரைவுகளுடன் |
 
-Claude Code மற்றும் OpenCode-ஐ ஆதரிப்பது போலவே, career-ops Antigravity CLI-ஐயும் நேரடியாக ஆதரிக்கிறது. அனைத்து slash கட்டளைகளும் பகிரப்பட்ட skill entrypoint வழியாக, அதே `modes/*.md` மதிப்பீட்டு தர்க்கத்துடன் கிடைக்கின்றன.
+<details>
+<summary><b>எல்லாக் கட்டளைகளும், தேடலின் கட்டம் வாரியாக</b></summary>
 
-Google நுகர்வோர் Gemini CLI அணுகலை Antigravity CLI-க்கு மாற்றியுள்ளது. Antigravity `AGENTS.md` மற்றும் `GEMINI.md` இரண்டையும் படிக்கும்போது முழு project வழிமுறைகளை இரட்டிப்பாக்காமல் இருக்க, `GEMINI.md` இப்போது செயலற்ற இணக்கக் காவலாக உள்ளது.
+`oferta`, `ofertas`, `contacto` ஆகியவை தங்கள் அசல் ஸ்பானிஷ் பெயர்களையே வைத்திருக்கின்றன: வாய்ப்பு, வாய்ப்புகள், தொடர்பு.
 
-### Native Antigravity CLI
+**பணிகளைக் கண்டறி**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-agy
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`scan`](modes/scan.md) | தளங்களை ஸ்கேன் செய்து புதிய வாய்ப்புகளைக் கண்டறி |
+| [`discover`](modes/discover.md) | நிறுவனப் பெயர்களின் பட்டியலை ஸ்கேன் செய்யக்கூடிய ATS board-களாக மாற்று. இயல்பாக முன்னோட்டம் மட்டும்; `--write` கொடுத்தால் மட்டுமே `portals.yml`-இல் சேர் (token செலவு இல்லை) |
+| [`pipeline`](modes/pipeline.md) | inbox-இல் (`data/pipeline.md`) நிலுவையிலுள்ள URL-களைச் செயலாக்கு |
+| [`triage`](modes/triage.md) | முழு மதிப்பீட்டுக்கு முன், `modes/_brief.md`-ஐ அடிப்படையாகக் கொண்ட விரைவான முதல் வடிகட்டல் (தொடரலாம்/வேண்டாம்) (கோப்புகளை எழுதாது) |
+| [`batch`](modes/batch.md) | headless worker-களுடன் பல அறிவிப்புகளை மதிப்பிடு (Claude-இல் இணையாக, பிற CLI-களில் ஒன்றன்பின் ஒன்றாக) |
+| [`titles`](modes/titles.md) | தேடலை விரிவாக்க, உங்கள் CV அடிப்படையில் தொடர்புடைய பணிப் பெயர்களைப் பரிந்துரை |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
+**ஒரு பணியை மதிப்பிடு**
 
-இந்த skill திறந்த தரநிலைப்படி `.agents/skills/career-ops/SKILL.md`-இல் வரையறுக்கப்பட்டு, ஆதரிக்கப்படும் ஒவ்வொரு CLI-க்கும் (எ.கா. `.claude/`, `.cursor/`, `.qwen/`, `.antigravitycli/`, `.grok/`) symlink அல்லது குறிப்பு செய்யப்பட்டுள்ளது.
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| *URL அல்லது JD-ஐ ஒட்டு* | [Auto-pipeline](modes/auto-pipeline.md): மதிப்பீடு + report + ஏற்றவாறு தயாரித்த CV (இயல்பாக PDF) + tracker பதிவு |
+| [`oferta`](modes/oferta.md) | மதிப்பீடு மட்டும், A முதல் G வரையிலான பகுதிகள் மற்றும் உயர் மதிப்பெண்ணில் H (PDF இல்லை) |
+| [`ofertas`](modes/ofertas.md) | பல வாய்ப்புகளை ஒப்பிட்டுத் தரவரிசைப்படுத்து |
+| [`deep`](modes/deep.md) | நிறுவனம் பற்றிய ஆழமான ஆராய்ச்சி prompt |
+| [`eu-swe`](modes/regional/eu-swe.md) | CV, விண்ணப்பம் அல்லது நேர்காணலுக்கு முன், ஐரோப்பிய மென்பொருள் பொறியியல் விண்ணப்பத்தைச் சீரமை |
 
-## Codex Integration
+**விண்ணப்பி**
 
-career-ops Codex-ஐ அதே பகிரப்பட்ட router வழியாக ஆதரிக்கிறது, ஆனால் slash கட்டளைகளைத் தானாகப் பதிவு செய்யும் CLI-களிலிருந்து அழைப்பு முறை வேறுபடுகிறது. முழு வழிகாட்டிக்கு [docs/CODEX.md](docs/CODEX.md) பார்க்கவும்.
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`pdf`](modes/pdf.md) | ATS-optimized CV, PDF ஆக |
+| [`ats`](modes/ats.md) | உருவாக்கிய CV ATS-க்கு ஏற்றதா எனச் சரிபார்: மதிப்பெண்ணும் சரிசெய்யக்கூடிய சிக்கல்களும் |
+| [`text`](modes/text.md) | markdown ஆக ஏற்றவாறு தயாரித்த CV (`cv.md`-ஐப் பிரதிபலிக்கும், PDF இல்லை) |
+| [`latex`](modes/latex.md) | CV-ஐ LaTeX/Overleaf `.tex` ஆக ஏற்றுமதி செய் |
+| [`latex-tex`](modes/latex-tex.md) | உங்கள் சொந்த `resume.tex`-ஐ அங்கேயே ஏற்றவாறு மாற்று (விருப்பத்தேர்வு; இயல்புநிலை `cv.md` தான்) |
+| [`cover`](modes/cover.md) | ஒட்டிய JD அல்லது மதிப்பிடப்பட்ட report-இலிருந்து cover letter (`cover {slug}`) |
+| [`email`](modes/email.md) | முறையான விண்ணப்ப மின்னஞ்சல் வரைவு. வரைவு மட்டும்: ஒருபோதும் அனுப்பாது, சமர்ப்பிக்காது, கிளிக் செய்யாது |
+| [`contacto`](modes/contacto.md) | hiring manager, recruiter அல்லது சக ஊழியரைக் கண்டறிந்து LinkedIn செய்தி வரைவு எழுது |
+| [`apply`](modes/apply.md) | நேரடி விண்ணப்ப உதவியாளர் (இந்த checkout-இலிருந்து Playwright). சமர்ப்பிக்காது |
 
-### ஊடாடும் Codex
+**நேர்காணல்**
 
-```bash
-cd career-ops
-codex
-```
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`interview-prep`](modes/interview-prep.md) | நிறுவனத்துக்கே உரிய நேர்காணல் தயாரிப்பு ஆவணம் |
+| [`interview/plan`](modes/interview/plan.md) | வரவிருக்கும் நேர்காணலுக்கான நேரத் தொகுதிகளாகப் பிரித்த தயாரிப்புத் திட்டம் |
+| [`interview/practice`](modes/interview/practice.md) | பயிற்சி நேர்காணல், ஒரு நேரத்தில் ஒரு கேள்வி, பின்னூட்டத்துடன் |
+| [`interview/debrief`](modes/interview/debrief.md) | நேர்காணலுக்குப் பிந்தைய மதிப்பாய்வு: குறைகளை நிரப்பு, அடுத்த சுற்றை முன்கணி |
+| [`interview-redflag`](modes/interview-redflag.md) | சேருவதற்கு முன் ஒரு முதலாளியின் எச்சரிக்கை அறிகுறிகளை ஆராய் |
 
-Codex-இல் slash கட்டளைகள் உத்தரவாதமில்லை. `/career-ops` கிடைக்கவில்லை என்றால், சாதாரண மொழியில் அந்த mode-ஐ நேரடியாக இயக்கச் சொல்லுங்கள்:
+**விண்ணப்பித்த பிறகு**
 
-```text
-Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123
-Run the career-ops scan mode and summarize new matches.
-Run the career-ops pipeline mode for data/pipeline.md.
-Run the career-ops pdf mode for the latest evaluated role.
-Run the career-ops tracker mode and summarize the current statuses.
-```
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`tracker`](modes/tracker.md) | விண்ணப்ப நிலை மேலோட்டம் |
+| [`followup`](modes/followup.md) | Follow-up தாளம்: தாமதமான விண்ணப்பங்களைக் குறி, வரைவுகளை உருவாக்கு |
+| [`reply-watch`](modes/reply-watch.md) | முதலாளிகளின் பதில்களை வகைப்படுத்தி tracker புதுப்பிப்புகளைப் பரிந்துரை |
+| [`outcome`](modes/outcome.md) | ஒரு விண்ணப்பத்தின் முடிவைப் பதிவுசெய்து அதன் artifact-களை காப்பகப்படுத்து |
+| [`offer-prep`](modes/offer-prep.md) | பெற்ற வாய்ப்பு அல்லது ஒப்பந்தத்தை உங்களுடன் சேர்ந்து படி: பிரிவு வாரியாகப் பார்வையிடலும் வழக்கறிஞருக்கான கேள்விகளும் (சட்ட ஆலோசனை அல்ல) |
 
-### ஒரே முறை Codex (`codex exec`)
+**உங்கள் சுயவிவரமும் CV-யும்**
 
-```bash
-codex exec "Evaluate this JD with career-ops auto-pipeline: https://company.com/jobs/123"
-codex exec "Run career-ops scan mode in this repo and summarize new matches."
-codex exec "Run career-ops pipeline mode for data/pipeline.md."
-codex exec "Run career-ops pdf mode for the latest evaluated role."
-codex exec "Run career-ops tracker mode and summarize the current statuses."
-```
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`interview`](modes/interview.md) | சுயவிவர அமைப்பு: உங்கள் அனுபவம் பற்றிய ஊடாடும் நேர்காணல், இது உங்கள் CV-யையும் சுயவிவரத்தையும் உருவாக்குகிறது (நேர்காணல் பயிற்சி அல்ல) |
+| [`intake`](modes/intake.md) | `documents/`-இல் உள்ள கோப்புகளிலிருந்து (master CV, LinkedIn ஏற்றுமதி) உங்கள் சுயவிவரத்தை உருவாக்கு அல்லது செறிவாக்கு. உங்கள் உறுதிப்படுத்தல் இல்லாமல் எதுவும் எழுதப்படாது |
+| [`master-profile`](modes/master-profile.md) | உங்கள் Master Career Profile-ஐ இறக்குமதி செய்து, மதிப்பாய்வு செய்து, சரிபார்த்து, தேர்ந்தெடுத்த உண்மைகளை CV புள்ளிகளாகத் தயாரி |
+| [`add`](modes/add.md) | CV-இல் ஒரு project, கட்டுரை அல்லது பணியைச் சேர் (fetch, முன்னோட்டம், உறுதிப்படுத்தல்) |
+| [`expand`](modes/expand.md) | உங்கள் சுயவிவர இணைப்புகளிலிருந்து, CV-இல் விடுபட்ட திறன்களைக் கண்டறி |
+| [`retro`](modes/retro.md) | இந்த session-ஐ மதிப்பாய்வு செய்து, நீங்கள் கற்றுத்தந்ததை விதிகளாக வைத்துக்கொள் (நீங்கள் ஏற்றுக்கொண்டவற்றை மட்டுமே எழுதும்) |
 
-## Grok Build CLI Integration
+**உங்கள் இலக்கு நிர்ணயத்தை மேம்படுத்து**
 
-Claude Code மற்றும் OpenCode-ஐ ஆதரிப்பது போலவே, career-ops Grok Build CLI-ஐயும் நேரடியாக ஆதரிக்கிறது. `AGENTS.md` project விதிகளாகத் தானாக ஏற்றப்படுகிறது, அனைத்து slash கட்டளைகளும் பகிரப்பட்ட skill entrypoint வழியாகக் கிடைக்கின்றன.
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`patterns`](modes/patterns.md) | நிராகரிப்பு முறைகளை ஆராய்ந்து இலக்கு நிர்ணயத்தை மேம்படுத்து |
+| [`calibrate`](modes/calibrate.md) | உங்கள் மதிப்பீட்டு மதிப்பெண்கள் உண்மையான முடிவுகளை முன்கணிக்கின்றனவா எனச் சரிபார். ஆலோசனை மட்டும்: மதிப்பெண் முறையை ஒருபோதும் மாற்றாது |
+| [`upskill`](modes/upskill.md) | மதிப்பிடப்பட்ட உங்கள் எல்லா report-களிலும் திறன் இடைவெளி பகுப்பாய்வு |
+| [`training`](modes/training.md) | ஒரு பாடநெறி அல்லது சான்றிதழை உங்கள் North Star-க்கு எதிராக மதிப்பிடு |
+| [`project`](modes/project.md) | ஒரு portfolio project யோசனையை மதிப்பிடு |
 
-### Native Grok Build CLI
+**அமைப்பு**
 
-```bash
-# 1. Run in the career-ops directory
-cd career-ops
-grok
+| கட்டளை | என்ன செய்கிறது |
+| --- | --- |
+| [`agent-inbox`](modes/agent-inbox.md) | அடுத்த session-க்கான கோரிக்கைகளை வரிசையில் வை, அப்போது அவற்றைச் செயல்படுத்து (`data/agent-inbox.md`). `inbox` என்பதும் வேலை செய்யும் |
+| [`update`](modes/update.md) | diff முன்னோட்டத்துடனும் இணக்கச் சரிபார்ப்புடனும் career-ops அமைப்புக் கோப்புகளைப் புதுப்பி |
 
-# 2. Use the unified /career-ops command with subcommands:
-/career-ops "Senior AI Engineer at Anthropic..."
-/career-ops pipeline
-/career-ops scan
-/career-ops pdf
-/career-ops tracker
-```
-
-Headless batch workers-க்கு `grok -p "prompt"` பயன்படுத்துங்கள் (கருவி இயக்கங்களைத் தானாக அனுமதிக்க `--yolo` சேர்க்கவும்).
-
-### தனித்த Gemini API ஸ்கிரிப்ட் (CLI நிறுவல் தேவையில்லை)
-
-```bash
-# 1. Get a free API key at https://aistudio.google.com/apikey
-cp .env.example .env
-# Edit .env, set GEMINI_API_KEY=your_key_here
-
-# 2. Install dependencies
-npm install
-
-# 3. Evaluate a job description
-node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-node gemini-eval.mjs --file ./jds/my-job.txt
-node agent-inbox.mjs add "..."   # queue a request for the next session
-npm run gemini:eval -- "JD text here"
-```
-
-> **இலவச அடுக்கு:** இரண்டு விருப்பங்களும் கட்டணமின்றி வேலை செய்கின்றன. Native CLI Google OAuth-ஐப் பயன்படுத்துகிறது; API ஸ்கிரிப்ட் `gemini-3.6-flash`-ஐப் பயன்படுத்துகிறது (rate limits மாடலையும் அடுக்கையும் பொறுத்தது; தற்போதைய quota-க்களுக்கு Google AI ஆவணங்களைப் பார்க்கவும்).
+</details>
 
 ## முன்கூட்டியே அமைக்கப்பட்ட வேலைவாய்ப்பு தளங்கள்
 
-ஸ்கேனர் ஸ்கேன் செய்யத் தயாராக **100+ நிறுவனங்களுடனும்**, முக்கிய job boards முழுவதும் **45+ தேடல் வினவல்களுடனும்** வருகிறது. `templates/portals.example.yml`-ஐ `portals.yml`-ஆக நகலெடுத்து உங்களுடையதைச் சேர்க்கவும்:
+ஸ்கேனர் ஸ்கேன் செய்யத் தயாராக **100+ நிறுவனங்களுடனும்**, முக்கிய job boards முழுவதும் **35+ தேடல் வினவல்களுடனும்** வருகிறது. `templates/portals.example.yml`-ஐ `portals.yml`-ஆக நகலெடுத்து உங்களுடையதைச் சேர்க்கவும்:
 
 **AI Labs:** Anthropic, OpenAI, Mistral, Cohere, LangChain, Pinecone
 **Voice AI:** ElevenLabs, PolyAI, Parloa, Hume AI, Deepgram, Vapi, Bland AI
@@ -433,9 +426,9 @@ npm run serve:dashboard   # launch the TUI
 npm run build:dashboard   # optional: build the standalone binary
 ```
 
-Features: 6 வடிகட்டி tabs, 4 வரிசைப்படுத்தும் முறைகள், grouped/flat view, lazy-loaded previews, inline நிலை மாற்றங்கள்.
+Features: 10 வடிகட்டி tabs, 8 வரிசைப்படுத்தும் முறைகள், grouped/flat view, lazy-loaded previews, inline நிலை மாற்றங்கள்.
 
-**சோதனை web UI**-யும் உள்ளது (alpha, opt-in: நீங்கள் தொடங்காதவரை எதுவும் இயங்காது): [`web/README.md`](web/README.md) பார்க்கவும்.
+**சோதனை web UI**-யும் உள்ளது (alpha மற்றும் opt-in: நீங்கள் தொடங்காதவரை எதுவும் இயங்காது): [`web/README.md`](web/README.md) பார்க்கவும்.
 
 ## Project Structure
 
@@ -492,6 +485,10 @@ career-ops/
 
 - **Tracker Override:** விண்ணப்ப tracker கோப்பின் பாதையை நேரடியாக மாற்ற `CAREER_OPS_TRACKER`-ஐயும் அமைக்கலாம்.
 - **Writes:** அனைத்து எழுதும் செயல்பாடுகளும் (merges போன்றவை) நியமப்படி `{DATA_ROOT}/data/applications.md`-ஐ இலக்காகக் கொள்ளும்.
+- **Scanner config:** `portals.yml` கோப்பு `{DATA_ROOT}/portals.yml`-இல் படிக்கப்பட்டுச் சரிபார்க்கப்படுகிறது, எனவே `scan.mjs` படிக்கும் அதே கோப்பையே `node validate-portals.mjs` சரிபார்க்கிறது.
+- **உருவாக்கப்பட்ட ஆவணங்கள்:** தனிப்பயனாக்கப்பட்ட CV-களும் cover letter-களும் `{DATA_ROOT}/output/`-இன் கீழ் எழுதப்படுகின்றன; அவற்றை ஒரு அறிக்கையுடன் இணைக்கும் PDF manifest `{DATA_ROOT}/data/pdf-index.tsv`-இல் இருக்கும். `CAREER_OPS_TRACKER` அமைக்கப்படாதவரை, அந்த எழுதுதல்களுக்கு எல்லை வகுக்கும் tracker workspace என்பது data root தான், checkout அல்ல.
+- **Tracker override-இன் கீழ் PDF-கள்:** `generate-pdf.mjs` workspace-ஐத் தீர்மானிக்கும் முன் `CAREER_OPS_TRACKER`-ஐத் தீர்க்கிறது, எனவே override அமைக்கப்பட்டிருந்தால் workspace என்பது அந்த tracker உள்ள folder (அல்லது tracker ஒரு `data/` folder-இல் இருந்தால், அதற்கு மேலே உள்ள folder). அப்போது CV-யின் HTML-உம் ஒவ்வொரு PDF-உம் அந்த workspace-க்குள்ளேயே இருக்க வேண்டும், manifest அதன் `data/pdf-index.tsv`-க்கு நகரும். Cover letter-கள் இன்னும் `{DATA_ROOT}/output/`-ஐயே இலக்காகக் கொள்வதால், அந்த folder tracker-இன் workspace-க்கு வெளியே இருந்தால் அவை மறுக்கப்படும்.
+- **கோடு அடுக்கு இடம் மாறாது:** `node_modules/`, `providers/`, `modes/` மற்றும் ஸ்கிரிப்ட்கள் எப்போதும் repository-ஐ ஒட்டியே தீர்க்கப்படுகின்றன, data root-ஐ ஒட்டி ஒருபோதும் அல்ல.
 
 Go dashboard TUI, Node.js ஸ்கிரிப்ட்கள், AI ஏஜென்ட் modes அனைத்தும் இந்தத் தீர்வு வரிசையைத் தானாகவே பின்பற்றுகின்றன.
 
@@ -512,7 +509,7 @@ Go dashboard TUI, Node.js ஸ்கிரிப்ட்கள், AI ஏஜெ�
 - **Data**: Markdown அட்டவணைகள் + YAML config + TSV batch கோப்புகள்
 
 <p align="center">
-  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="https://img.shields.io/npm/v/%40santifer%2Fcareer-ops?style=for-the-badge&labelColor=2b3137&color=2ea44f&label=release" alt="Latest release"></a>
+  <a href="https://github.com/career-ops-hq/career-ops/releases/latest"><img src="docs/npm-badge.svg" alt="Latest release"></a>
 </p>
 
 <p align="center">
@@ -529,6 +526,7 @@ Go dashboard TUI, Node.js ஸ்கிரிப்ட்கள், AI ஏஜெ�
   <img src="https://img.shields.io/badge/Kimi-FF4B4B?style=flat" alt="Kimi">
   <img src="https://img.shields.io/badge/GitHub_Copilot-000?style=flat&logo=githubcopilot&logoColor=white" alt="GitHub Copilot">
   <img src="https://img.shields.io/badge/Grok_Build_CLI-000?style=flat&logo=x&logoColor=white" alt="Grok Build CLI">
+  <img src="https://img.shields.io/badge/Pi-4B3F72?style=flat" alt="Pi">
   <br>
   <img src="https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white" alt="Go">
@@ -548,7 +546,7 @@ Go dashboard TUI, Node.js ஸ்கிரிப்ட்கள், AI ஏஜெ�
 career-ops ([career-ops.org](https://career-ops.org), **careerops** என்றும் அழைக்கப்படுகிறது) என்பது உங்கள் AI கோடிங் CLI-யில் (Claude Code, Codex, OpenCode மற்றும் பிற) உங்கள் கணினியிலேயே இயங்கும், ஒவ்வொரு முடிவையும் உங்களிடம் விட்டுவிடும் ஓப்பன் சோர்ஸ் AI வேலை தேடல் அமைப்பு. உங்கள் CV-ஐ வைத்து வேலை வாய்ப்புகளை மதிப்பிடுகிறது, ATS-க்கு ஏற்ற PDF-களை உருவாக்குகிறது, தொடர்புகொள்ள வேண்டிய சரியான நபரைக் கண்டறிகிறது, அனைத்தையும் ஒரே இடத்தில் கண்காணிக்கிறது: இறுதி முடிவு எப்போதும் உங்களுடையது. இது [CareerOps அறிக்கையின்](https://career-ops.org/manifesto) முதல் குறிப்பு செயலாக்கம்.
 
 **தனிப்பயனாக்கப்பட்ட CV எதையாவது புனையுமா?**
-புனையக்கூடாது, ப்ராம்ப்ட்களும் அதையே சொல்கின்றன: மறுவடிவமைக்கலாம், ஒருபோதும் புனையக்கூடாது. இந்த விதி இன்னும் கோடில் ஒரு சோதனையால் கட்டாயப்படுத்தப்படவில்லை. இரண்டு திறந்த issues இதைக் கண்காணிக்கின்றன: [#2677](https://github.com/career-ops-hq/career-ops/issues/2677) (பதவிப் பெயர்கள் cv.md உடன் பொருந்த வேண்டும்) மற்றும் [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (பொருந்தாவிட்டால் தடுக்கும் உண்மைத்தன்மைச் சோதனை). அவை இணைக்கப்படும் வரை, அனுப்பும் முன் ஒவ்வொரு CV-ஐயும் படியுங்கள். [சட்டப்பூர்வ மறுப்பு](LEGAL_DISCLAIMER.md) இதையே அதிக வார்த்தைகளில் சொல்கிறது.
+புனையக்கூடாது, ப்ராம்ப்ட்களும் அதையே சொல்கின்றன: மறுவடிவமைக்கலாம், ஒருபோதும் புனையக்கூடாது. உங்கள் மூலங்களில் இல்லாத எண்களோ தகவல்களோ கொண்ட CV-ஐ `generate-pdf` தடுக்கிறது, நீங்கள் `--skip-fact-check` கொடுத்தால் தவிர. `pdf` பயன்முறை `cv-title-check.mjs`-ஐயும் இயக்குகிறது: தனிப்பயனாக்கிய CV-யில் உள்ள ஒவ்வொரு பதவிப் பெயரையும், அதே வேலைக்கு cv.md தரும் பதவிப் பெயருடன் (நிறுவனம், தேதிகள் மூலம் பொருத்தி) ஒப்பிட்டு, வேறுபடும் ஒவ்வொன்றையும் வைத்துக்கொள்வதா திரும்ப மாற்றுவதா என்று உங்களிடம் கேட்கிறது. பதவிப் பெயரை மாற்றி அமைப்பது சில நேரங்களில் உங்கள் முடிவாக இருக்கலாம் என்பதால், அது எச்சரிக்கை மட்டுமே தருகிறது, தடுப்பதில்லை. மாற்றி எழுதியதை இன்னும் எதுவும் மதிப்பிடுவதில்லை: [#1411](https://github.com/career-ops-hq/career-ops/issues/1411) (பொருந்தாவிட்டால் தடுக்கும் உண்மைத்தன்மைச் சோதனை) இதைக் கண்காணிக்கிறது. அதுவரை, அனுப்பும் முன் ஒவ்வொரு CV-ஐயும் படியுங்கள். [சட்டப்பூர்வ மறுப்பு](LEGAL_DISCLAIMER.md) இதையே அதிக வார்த்தைகளில் சொல்கிறது.
 
 **career-ops-ஐ இலவசமாகவோ, மலிவான / லோக்கல் மாடலிலோ இயக்க முடியுமா?**
 ஆம். career-ops CLI-agnostic; இலவச மற்றும் லோக்கல் மாடல்களில் (OpenRouter இலவச மாடல்கள், Ollama, அல்லது எந்த OpenAI-compatible endpoint) இயங்கும், எனவே நீங்கள் கட்டணச் சந்தாவுடன் கட்டுப்படவில்லை. முழு அமைப்பிற்கு [docs/RUNNING_ON_A_BUDGET.md](docs/RUNNING_ON_A_BUDGET.md) பார்க்கவும்.
@@ -563,16 +561,16 @@ career-ops திறந்த Agent Skill Standard வழியாக எந்�
 career-ops Windows-இல் இயங்கும். தளம் சார்ந்த அமைப்பும் அறியப்பட்ட சிக்கல்களும் (Git Bash கண்டறிதல், line endings, Task Scheduler) [docs/WINDOWS.md](docs/WINDOWS.md)-இல் உள்ளன. நிறுவலின்போது symlink பிழையால் skills ஏறாவிட்டால், தீர்வு [docs/FAQ.md](docs/FAQ.md)-இல் உள்ளது. முழு படிகள் [docs/SETUP.md](docs/SETUP.md)-இல்.
 
 **career-ops எனக்காக வேலைகளுக்குத் தானாக விண்ணப்பிக்குமா?**
-இல்லை. career-ops ஒரு வடிகட்டி, கண்மூடித்தனமாக விண்ணப்பிக்கும் auto-applier அல்ல. AI மதிப்பிட்டு, தரவரிசைப்படுத்தி, வரைவு எழுதுகிறது; நீங்கள் மதிப்பாய்வு செய்து முடிவெடுக்கிறீர்கள். அது ஒருபோதும் சமர்ப்பிக்காது, அனுப்பாது, எதையும் கிளிக் செய்யாது: இறுதி முடிவு எப்போதும் உங்களுடையது. இந்த human-in-the-loop வடிவமைப்பே முழு நோக்கம்.
+இல்லை. career-ops ஒரு வடிகட்டி, கண்மூடித்தனமாக விண்ணப்பிக்கும் auto-applier அல்ல. AI மதிப்பிட்டு, தரவரிசைப்படுத்தி, வரைவு எழுதுகிறது; நீங்கள் மதிப்பாய்வு செய்து முடிவெடுக்கிறீர்கள். அது வரைவு எழுதி, படிவங்களை நிரப்புகிறது; ஒருபோதும் சமர்ப்பிப்பதில்லை. நீங்கள் Submit-ஐ அழுத்துகிறீர்கள். இந்த human-in-the-loop வடிவமைப்பே முழு நோக்கம்.
 
 **career-ops இலவசமா, ஓப்பன் சோர்ஸா?**
-ஆம். career-ops இலவசம் மற்றும் ஓப்பன் சோர்ஸ், விண்ணப்பதாரருக்கு எப்போதும் அப்படியே இருக்கும்: இது [CareerOps அறிக்கையின்](https://career-ops.org/manifesto) முதல் குறிப்பு செயலாக்கம். படியுங்கள், நீங்கள் நம்புவதை அது சொல்கிறது என்றால், கையொப்பமிடுங்கள்.
+ஆம். career-ops இலவசம் மற்றும் ஓப்பன் சோர்ஸ், விண்ணப்பதாரருக்கு எப்போதும் அப்படியே இருக்கும். இது [CareerOps அறிக்கையின்](https://career-ops.org/manifesto) முதல் குறிப்பு செயலாக்கம். படியுங்கள், நீங்கள் நம்புவதை அது சொல்கிறது என்றால், கையொப்பமிடுங்கள்.
 
 ## ஆசிரியரைப் பற்றி
 
-நான் [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer): Head of Applied AI, முன்னாள் நிறுவனர் (இன்றும் என் பெயரில் இயங்கும் ஒரு தொழிலை உருவாக்கி விற்றேன்). என் சொந்த வேலை தேடலை நிர்வகிக்க career-ops-ஐ உருவாக்கினேன். அது வேலை செய்தது: இதன் மூலமே என் தற்போதைய பதவியைப் பெற்றேன்.
+நான் [Santiago Fernández de Valderrama Aparicio](https://santifer.io/about) (santifer), முன்னாள் நிறுவனர்: இன்றும் என் பெயரில் இயங்கும் ஒரு தொழிலை உருவாக்கி விற்றேன். என் சொந்த வேலை தேடலை நிர்வகிக்க career-ops-ஐ உருவாக்கினேன், அது வேலை செய்தது: அதன் மூலம் எனக்கு Head of Applied AI பதவி கிடைத்தது. ஆறு மாதங்கள் கழித்து, career-ops-ஐ முழு நேரமாக உருவாக்குவதில் கவனம் செலுத்த அந்தப் பதவியை விட்டு விலகினேன்.
 
-இந்த repository வாரத்திற்குச் சுமார் 4 மணிநேரத்தில் எப்படிப் பராமரிக்கப்படுகிறது என்று அறிய ஆர்வமா? [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet) படியுங்கள்.
+இவ்வளவு பெரிய repository, AI ஏஜென்ட்களின் ஒரு படையாலும் ஒவ்வொரு merge-ஐயும் முடிவு செய்யும் ஒரு மனிதராலும் எப்படிப் பராமரிக்கப்படுகிறது என்று அறிய ஆர்வமா? [Agentic maintenance: how career-ops is run by a fleet of AI agents](https://santifer.io/ai-agent-fleet) படியுங்கள்.
 
 என் portfolio மற்றும் பிற open source திட்டங்கள் → [santifer.io](https://santifer.io)
 
@@ -592,7 +590,7 @@ Wikidata: [Santiago Fernández de Valderrama Aparicio](https://www.wikidata.org/
 ## Contributors
 
 <a href="https://github.com/career-ops-hq/career-ops/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops" />
+  <img src="https://contrib.rocks/image?repo=career-ops-hq/career-ops&v=2" />
 </a>
 
 கோடு, ஆவணங்கள், மொழிபெயர்ப்புகள் அல்லது சோதனைகளை வழங்கிய ஒவ்வொருவரும்
@@ -607,6 +605,8 @@ career-ops மூலம் வேலை கிடைத்ததா? [உங்�
 பிராண்டும் [Trademark Policy](TRADEMARK.md)-யால் நிர்வகிக்கப்படுகின்றன: சமூகப்
 பயன்பாட்டிற்கு அனுமதி, வணிகத் தயாரிப்புப் பெயரிடலுக்கும் ஒப்புதலுக்கும்
 ஒதுக்கீடு.
+
+கோடு MIT உரிமத்தின் கீழ் உள்ளது; [`employers/`](employers/) இல் உள்ள தரவு [CC BY 4.0](employers/LICENSE) உரிமத்தின் கீழ் உள்ளது.
 
 ## ஸ்டார் வரலாறு
 

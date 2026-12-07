@@ -180,6 +180,68 @@ try {
     } else {
       fail(`workdayDedupKey() mishandled the underscore base: ${wd('R26_05710-1')} / ${wd('R26_05710')}`);
     }
+
+    // #3882: a hyphenated base carrying Workday's "-N" collapses to the
+    // un-suffixed base, as an unhyphenated one already did. Real pairs from
+    // public tenants, sampled in #3882 (lambweston, unimelb).
+    const hyphenatedPairs = [
+      ['REQ-271559', ['REQ-271559-1']],
+      ['JR-017459', ['JR-017459-1']],
+      ['JR-016640', ['JR-016640-2']],
+    ];
+    const hyphenatedMissed = hyphenatedPairs.filter(([base, variants]) =>
+      wd(base) !== keyOf(base) || variants.some((v) => wd(v) !== keyOf(base)));
+    if (hyphenatedMissed.length === 0) {
+      pass('workdayDedupKey() strips the disambiguator off a hyphenated base (REQ-271559-1, JR-017459-1, JR-016640-2)');
+    } else {
+      fail(`workdayDedupKey() did not collapse hyphenated bases: ${hyphenatedMissed.map(([b]) => b).join(', ')}`);
+    }
+
+    // The short form the base-shape check actually protects: "R-25" splits to
+    // a base of "r", which has no digit, so the tail is the ID and stays.
+    if (wd('R-25') === keyOf('R-25') && wd('R-26') === keyOf('R-26')) {
+      pass('workdayDedupKey() keeps a short hyphen tail whole (R-25, R-26 — base "r" is not requisition-shaped)');
+    } else {
+      fail(`workdayDedupKey() stripped a short hyphen tail: ${wd('R-25')} / ${wd('R-26')}`);
+    }
+
+    // A tenant numbering its own IDs with a hyphenated, zero-padded counter
+    // must not start folding: "-01".."-09" are padded and "-10".."-12" are two
+    // digits, while Workday's disambiguator on a hyphenated base is one digit.
+    const ownSeries = Array.from({ length: 12 }, (_, i) => `REQ-2026-${String(i + 1).padStart(2, '0')}`);
+    const seriesChanged = ownSeries.filter((t) => wd(t) !== keyOf(t));
+    if (seriesChanged.length === 0) {
+      pass('workdayDedupKey() keeps a padded REQ-2026-01..-12 series as twelve distinct keys');
+    } else {
+      fail(`workdayDedupKey() folded a padded series: ${seriesChanged.join(', ')}`);
+    }
+
+    // #3882 acceptance: every key the fixtures above produced before the
+    // hyphenated-base change, pinned literally. Scan history is re-keyed
+    // through this function, so a key that moves would re-add a posting the
+    // user has already seen.
+    const pinned = [
+      ['R11312', 'R11312'], ['R11312-2', 'R11312'], ['R11312-3', 'R11312'],
+      ['R260022205', 'R260022205'], ['R260022205-2', 'R260022205'],
+      ['R26007842', 'R26007842'], ['R26007842-1', 'R26007842'],
+      ['R266069', 'R266069'], ['R266069-1', 'R266069'],
+      ['R53113', 'R53113'], ['R53113-2', 'R53113'],
+      ['JR1126610', 'JR1126610'], ['JR1126610-1', 'JR1126610'],
+      ['R2000678390', 'R2000678390'], ['R2000678390-1', 'R2000678390'],
+      ['R26_05710', 'R26_05710'], ['R26_05710-1', 'R26_05710'],
+      ['R-2593225', 'R-2593225'], ['R-2592964', 'R-2592964'],
+      ['JR26-39350', 'JR26-39350'], ['JR26-42996', 'JR26-42996'],
+      ['R-058589', 'R-058589'], ['R-101976', 'R-101976'], ['R-4253', 'R-4253'], ['R-103502', 'R-103502'],
+      ['R2026-00707', 'R2026-00707'], ['R2026-01237', 'R2026-01237'],
+      ['R2026-01334', 'R2026-01334'], ['R2026-01355', 'R2026-01355'],
+      ['JR00123', 'JR00123'], ['JR_2024_00123', 'JR_2024_00123'], ['R100', 'R100'],
+    ];
+    const moved = pinned.filter(([tail, reqId]) => wd(tail) !== keyOf(reqId));
+    if (moved.length === 0) {
+      pass(`workdayDedupKey() leaves all ${pinned.length} pre-existing fixture keys exactly where they were`);
+    } else {
+      fail(`workdayDedupKey() moved existing keys: ${moved.map(([t]) => `${t} → ${wd(t)}`).join(', ')}`);
+    }
   }
 
   // Two different tenants reusing the same bare requisition number must not
@@ -262,6 +324,30 @@ try {
     pass('workday.detect() works without locale segment in path');
   } else {
     fail(`workday.detect(no-locale) returned ${JSON.stringify(hitNoLocale)}`);
+  }
+
+  // myworkdaysite.com — same product, tenant in the path (/recruiting/{tenant}/{site}).
+  const hitSite = workday.detect({ name: 'Guidewire', careers_url: 'https://wd5.myworkdaysite.com/recruiting/guidewire/external' });
+  if (hitSite && hitSite.url === 'https://wd5.myworkdaysite.com/wday/cxs/guidewire/external/jobs') {
+    pass('workday.detect() resolves a myworkdaysite.com board to its CXS endpoint');
+  } else {
+    fail(`workday.detect(myworkdaysite) returned ${JSON.stringify(hitSite)}`);
+  }
+
+  // One myworkdaysite host serves many tenants, so the dedup key carries the
+  // path tenant: two tenants sharing a requisition ID stay apart, while one
+  // tenant's cross-site reposts still collapse.
+  {
+    const posting = { jobPostings: [{ title: 'SRE', externalPath: '/job/Remote/SRE_R100' }] };
+    const keyFor = (careers_url) => workday.dedupKey(parseWorkdayResponse(posting, { name: 'X', careers_url })[0]);
+    const [acme, other, acmeOtherSite] = ['acme/careers', 'other/careers', 'acme/indeed']
+      .map((path) => keyFor(`https://wd1.myworkdaysite.com/recruiting/${path}`));
+    if (acme === 'workday:wd1.myworkdaysite.com/recruiting/acme:r100'
+        && other === 'workday:wd1.myworkdaysite.com/recruiting/other:r100' && acmeOtherSite === acme) {
+      pass('workdayDedupKey() scopes myworkdaysite.com by path tenant: two tenants on one host stay apart, one tenant\'s sites collapse');
+    } else {
+      fail(`workdayDedupKey() myworkdaysite tenant scope: ${JSON.stringify({ acme, other, acmeOtherSite })}`);
+    }
   }
 
   // detect() — null cases
@@ -491,6 +577,33 @@ try {
     pass('workday.fetch() warns (console.error) when the cap truncates real results');
   } else {
     fail(`workday fetch cap: expected a truncation warning, got ${JSON.stringify(capturedWarnings)}`);
+  }
+  if (fetchedHugeWorkday.truncated?.reason === 'page-cap' && fetchedHugeWorkday.truncated?.fetched === 2000
+    && fetchedHugeWorkday.truncated?.total === 1_000_000 && fetchedHugeWorkday.workdayTruncated === undefined) {
+    pass('workday.fetch() marks a page-capped board with jobs.truncated, leaving workdayTruncated (retry hint) unset');
+  } else {
+    fail(`workday cap flag: truncated=${JSON.stringify(fetchedHugeWorkday.truncated)} workdayTruncated=${fetchedHugeWorkday.workdayTruncated}`);
+  }
+  {
+    const page = () => ({ total: 1_000_000, jobPostings: Array.from({ length: 20 }, (_, i) => ({ title: `Job ${i}`, externalPath: `/job/board/${i}` })) });
+    const { result: probed, errors: probeWarnings } = await captureConsoleErrors(() =>
+      workday.fetch({ ...entry, max_pages: 1 }, { ...mkWorkdayCtx(async () => page()), maxPages: 1 }));
+    !probed.truncated && !probeWarnings.some((w) => /truncated at/.test(w))
+      ? pass('workday.fetch() neither flags nor warns on a probe when entry and probe caps are both 1')
+      : fail(`workday probe with max_pages 1: truncated=${JSON.stringify(probed.truncated)} warnings=${JSON.stringify(probeWarnings)}`);
+    // No total and a short first page under max_pages: 1 is the natural end.
+    const { result: short, errors: shortWarnings } = await captureConsoleErrors(() =>
+      workday.fetch({ ...entry, max_pages: 1 }, mkWorkdayCtx(async () => ({ jobPostings: Array.from({ length: 5 }, (_, i) => ({ title: `Job ${i}`, externalPath: `/job/board/${i}` })) }))));
+    short.length === 5 && !short.truncated && !shortWarnings.some((w) => /truncated at/.test(w))
+      ? pass('workday.fetch() treats a short last page as complete even at max_pages (no flag, no warning)')
+      : fail(`workday short page at cap: ${short.length} jobs, truncated=${JSON.stringify(short.truncated)} warnings=${JSON.stringify(shortWarnings)}`);
+    const { result: exact } = await captureConsoleErrors(() =>
+      workday.fetch({ ...entry, max_pages: 2 }, mkWorkdayCtx(async () => ({ ...page(), total: 40 }))));
+    // total === max_pages x 20 is what Workday's server clamp reports, so a
+    // full walk to it cannot be told from a clamped one: it stays marked.
+    exact.length === 40 && exact.truncated?.reason === 'page-cap' && exact.truncated?.total === 40
+      ? pass('workday.fetch() keeps a board whose total equals max_pages x 20 marked (indistinguishable from a server clamp)')
+      : fail(`workday exact-cap board: ${exact.length} jobs, truncated=${JSON.stringify(exact.truncated)}`);
   }
 
   // Which cap warning fires is keyed on ENTRY PROVENANCE, not on the date
