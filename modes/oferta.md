@@ -868,6 +868,12 @@ The TSV carries:
 - Report: root-relative link `[001](reports/001-company-2026-01-01.md)` (when merged via `merge-tracker.mjs` it is normalized to be relative to the tracker's own dir, e.g. `../reports/...`; see #760)
 - Notes — when the pipeline entry carries a `| posted: {YYYY-MM-DD}` segment (written by the scanner from the provider's `offer.postedAt`, see `modes/pipeline.md`), carry it through as its own trailing segment: `…; posted: 2026-08-07`. This is the only path by which the posting date reaches the tracker, and the dashboard's POSTED column — requisition age, "is this still plausibly being worked?" — reads it from the note. Copy it verbatim; when the entry has no segment, write nothing rather than inferring a date, since the column renders an absent date as `—` and a guessed one would report a months-old req as fresh.
 
+### 3. Auto-generate PDF at a score threshold
+
+Read `modes/_custom.md` → House Rules for a PDF auto-generation threshold. If one is defined and the final score meets or exceeds it, run the full PDF pipeline now — `modes/pdf.md`, or `modes/latex.md` if `config/profile.yml` sets `cv.output_format: latex` — before moving on. Update the report header's `**PDF:**` field and the tracker's PDF column to ✅ once it succeeds.
+
+Default (no such rule in `modes/_custom.md`, or this mode is running as part of `auto-pipeline`'s Step 1, which already generates a PDF unconditionally in its own Step 3): skip this step — PDF generation stays manual as today.
+
 **The row the merge writes** (for reference; you write the TSV, not this row):
 
 ```markdown

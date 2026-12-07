@@ -53,13 +53,14 @@ import { stripEmptySections, isEmptySection, isEmptyRenderedSection, stripEmptyR
 
 console.log('\ncv-sections-core.mjs — optional sections leave no bare header');
 
-const EMPTY = { summary: '', competencies: [], experience: [], projects: [], education: [], certifications: [], awards: [], interests: [], skills: [] };
+const EMPTY = { summary: '', competencies: [], experience: [], projects: [], earlier_experience: [], education: [], certifications: [], awards: [], interests: [], skills: [] };
 const FULL = {
   summary: 'Summary.',
   competencies: ['Tag'],
   experience: [{ company: 'E' }],
   projects: [{ name: 'P' }],
   education: [{ degree: 'D' }],
+  earlier_experience: [{ company: 'O' }],
   certifications: [{ title: 'C' }],
   awards: [{ title: 'A' }],
   interests: ['Chess'],

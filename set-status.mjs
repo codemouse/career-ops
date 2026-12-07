@@ -235,6 +235,36 @@ function renderStatesSection() {
   ].join('\n');
 }
 
+// ── milestone flourish ───────────────────────────────────────────
+// Human-mode-only (console.error, like the #1430 follow-up hint above it) —
+// never touches the --json contract. Reads the transition ledger this call
+// just appended to, so the count already includes the current event.
+const FIRST_TIME_STATES = new Set(['Interview', 'Offer']);
+const APPLIED_MILESTONES = new Set([10, 25, 50, 100, 250, 500, 1000]);
+
+function milestoneNote(logPath, newStatus) {
+  if (newStatus !== 'Applied' && newStatus !== 'Hired' && !FIRST_TIME_STATES.has(newStatus)) return null;
+  if (!existsSync(logPath)) return null;
+  let count = 0;
+  try {
+    for (const line of readFileSync(logPath, 'utf-8').split('\n')) {
+      if (line.split('\t')[3] === newStatus) count++;
+    }
+  } catch {
+    return null;
+  }
+  if (newStatus === 'Hired') return '🏆 Hired — the whole point of this exercise, right there.';
+  if (FIRST_TIME_STATES.has(newStatus) && count === 1) {
+    return newStatus === 'Interview'
+      ? '🎉 First interview on the board — the filter is working.'
+      : '🎉 First offer on the board.';
+  }
+  if (newStatus === 'Applied' && APPLIED_MILESTONES.has(count)) {
+    return `🚀 Application #${count} logged.`;
+  }
+  return null;
+}
+
 // ── argument parsing ─────────────────────────────────────────────
 
 const rawArgs = process.argv.slice(2);
@@ -840,6 +870,7 @@ let authoredNotes = '';
 let statusLogged = false;
 let statusLogRepaired = false;
 let statusLogRepair = null;
+let milestone = null;
 const replacedNote = flags.replaceNote !== null ? cell(flags.replaceNote) : null;
 try {
   // Rebuild only the matched line: change the Status cell, append the note, keep
@@ -1017,6 +1048,7 @@ try {
         ? `Could not write the status log for #${target.num}, so it stays ${oldStatus}`
         : `Could not write the status log for #${target.num}, and could not put it back to ${oldStatus}; it now reads ${newStatus}`);
     }
+    milestone = milestoneNote(statusLogPath(APPS_FILE), newStatus);
   }
   // --repair-status-log is for a tracker that is already Applied while the
   // ledger does not end at Applied. A failed append above puts the row back,
@@ -1188,5 +1220,6 @@ if (flags.json) {
   if (!undone && statusChanged && !flags.dryRun && newStatus === 'Applied' && !followupSeeded?.seeded && followupSeeded?.reason !== 'disabled') {
     console.error('ℹ️  Status is Applied — consider seeding follow-ups in data/follow-ups.md (#1430: node followup-cadence.mjs)');
   }
+  if (milestone) console.error(milestone);
 }
 process.exit(EXIT_OK);

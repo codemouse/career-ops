@@ -5280,6 +5280,21 @@ export function readThrottleBaseMs(args) {
   return { error: `Error: --throttle expects a positive number of milliseconds, got "${next}"` };
 }
 
+// scanFlavorLine — a rotated one-line beat under "New offers added:", scaled
+// to haul size. Cosmetic only; trustHigh (from trust_filter, when configured)
+// just adds a note, never gates whether the line prints. Silent on a zero
+// haul — an empty scan isn't a moment worth narrating.
+function scanFlavorLine(count, trustHigh = 0) {
+  if (count <= 0) return null;
+  const pool = count >= 10
+    ? ['Big batch — worth setting aside real triage time.', "That's a lot of doors. Good problem to have."]
+    : count >= 3
+      ? ['Solid haul today.', 'A few worth a closer look.']
+      : ['Small batch, but it only takes one.', 'Quality over quantity — go take a look.'];
+  const base = pool[Math.floor(Math.random() * pool.length)];
+  return trustHigh > 0 ? `${base} (${trustHigh} flagged high-trust)` : base;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   // --throttle=<ms> cannot join VALUE_FLAGS (see above), and validateFlags
@@ -6608,13 +6623,14 @@ async function main() {
   // boundary would carry, minus the ones it refuses for the same reason.
   const addedCount = dryRun ? verifiedOffers.length - unsafeCount : pipelined;
   console.log(`New offers added:      ${addedCount}${unsafeCount > 0 ? ` (${unsafeCount} dropped: no safe http(s) URL)` : ''}`);
+  const flavorLine = scanFlavorLine(addedCount, verifiedOffers.filter((x) => x.trustLevel === 'high').length);
+  if (flavorLine) console.log(flavorLine);
 
   // Trust validation summary (only when trust_filter is configured)
   if (config.trust_filter && config.trust_filter.enabled !== false && verifiedOffers.length > 0) {
-    const trustHigh = verifiedOffers.filter(o => o.trustLevel === 'high').length;
     const trustMedium = verifiedOffers.filter(o => o.trustLevel === 'medium').length;
     const trustLow = verifiedOffers.filter(o => o.trustLevel === 'low').length;
-    console.log(`Trust validation:      ${trustHigh} high, ${trustMedium} medium, ${trustLow} low`);
+    console.log(`Trust validation:      ${scanTrustHigh} high, ${trustMedium} medium, ${trustLow} low`);
     // Flag breakdown
     /** @type {Record<string, number>} */
     const flagCounts = {};

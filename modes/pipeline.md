@@ -152,6 +152,15 @@ Beyond the positional cells, rows may carry optional **labeled** segments —
 because the `{label}:` prefix identifies them regardless of column position. These
 are defined:
 
+- `| dead: {reason}` — written only by the quick-dashboard's Evaluate button, when
+  its liveness check (modes/oferta.md's Liveness gate) finds the posting closed
+  (404/410, an expired/closed message, or a redirect to a generic careers page)
+  and stops before Block A. The row stays pending (never auto-moved to Processed)
+  so it stays visible instead of silently vanishing — the flag is the point. A
+  short human-readable reason, e.g. `dead: 404 not found`. The CLI's own liveness
+  paths (the `pipeline` mode sweep, `auto-pipeline` Step 0.5) resolve a dead
+  posting a different way — moving the entry straight to Processed — so this
+  segment is currently dashboard-only; it never appears from a CLI run.
 - `| posted: {YYYY-MM-DD}` — the posting date, when the provider's API exposed one
   (`offer.postedAt`). The scanner writes it so freshness is visible at triage time
   without re-fetching the ATS. Rows from providers with no posting date simply omit
@@ -189,8 +198,9 @@ are defined:
   row can go unranked because the CLI call failed, returned malformed JSON, or
   gave no usable reason — all of which still spent tokens.)
 
-When more than one is present the order is `posted:` → `trust:` → `yrs:` → `note:` →
-`rank:`. Treat them as hints when triaging; none changes how you process the URL.
+When more than one is present the order is `dead:` → `posted:` → `trust:` → `yrs:` → `note:` →
+`rank:`. Treat them as hints when triaging; only `dead:` changes
+handling: do not spend an evaluation on that row without checking the posting is back.
 
 ## Intelligent JD detection from URL
 
