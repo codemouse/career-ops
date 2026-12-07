@@ -106,7 +106,8 @@ export function parseRow(content) {
 
 export function serializeRow(positional, labeled) {
   // Trim trailing empty positional cells (don't manufacture a bare "| |").
-  const pos = [...positional];
+  // Scraped titles can contain "|" ("Role | Remote"), which would split the row.
+  const pos = Array.from(positional, (cell) => String(cell ?? '').replace(/\s*\|\s*/g, ' - '));
   while (pos.length > 1 && pos[pos.length - 1] === '') pos.pop();
   const parts = [...pos];
   for (const label of LABEL_ORDER) {
