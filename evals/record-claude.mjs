@@ -82,6 +82,7 @@ export const SUMMARY_SCHEMA = {
   company: 'string',
   role: 'string',
   job_facts_cache: 'map|null',
+  location: 'string|null',
   score: 'number',
   legitimacy_tier: LEGITIMACY_TIERS,
   archetype: 'string',
@@ -106,6 +107,7 @@ export const SUMMARY_SCHEMA = {
   reports_to: 'string|null',
   posting_location: 'string|null',
   requirement_importance: 'list',
+  posted_date: 'string|null',
   risk_summary: 'map',
 };
 export const REQUIREMENT_ROW_SCHEMA = {

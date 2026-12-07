@@ -30,6 +30,7 @@ const RENDERED_TITLES = {
   SECTION_COMPETENCIES: 'Core Competencies',
   SECTION_EXPERIENCE: 'Work Experience',
   SECTION_PROJECTS: 'Projects',
+  SECTION_EARLIER_EXPERIENCE: 'Earlier Experience',
   SECTION_EDUCATION: 'Education',
   SECTION_CERTIFICATIONS: 'Certifications',
   SECTION_AWARDS: 'Awards & Honors',
@@ -657,10 +658,10 @@ try {
   // pass with the other six unreachable.
   const rendered = renderTemplate('cv-template.html');
   const shippedOrder = renderedTitles(rendered);
-  const allKeys = ['summary', 'competencies', 'experience', 'projects', 'education', 'certifications', 'awards', 'interests', 'skills'];
+  const allKeys = ['summary', 'competencies', 'experience', 'projects', 'earlier_experience', 'education', 'certifications', 'awards', 'interests', 'skills'];
   const reversed = renderedTitles(reorderCvSections(rendered, [...allKeys].reverse()));
-  if (shippedOrder.length === 9 && JSON.stringify(reversed) === JSON.stringify([...shippedOrder].reverse())) {
-    pass('every one of the shipped template\'s nine sections is movable (full reversal)');
+  if (shippedOrder.length === 10 && JSON.stringify(reversed) === JSON.stringify([...shippedOrder].reverse())) {
+    pass('every one of the shipped template\'s ten sections is movable (full reversal)');
   } else {
     fail(`shipped template reversal: before=${JSON.stringify(shippedOrder)} after=${JSON.stringify(reversed)}`);
   }

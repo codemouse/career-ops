@@ -971,7 +971,7 @@ async function main() {
       validateFlags(rest, HELP_FLAGS, TOP_USAGE);
       return cmdAvailable();
     case 'run':
-      validateFlags(rest, ['--dry-run', '--timeout-ms', ...HELP_FLAGS], RUN_USAGE, { valueFlags: ['--timeout-ms'] });
+      validateFlags(rest, ['--dry-run', '--timeout-ms', ...HELP_FLAGS], RUN_USAGE, { valueFlags: ['--timeout-ms'], requireOperand: true });
       return cmdRun(rest);
     case 'skill':
       validateFlags(rest, HELP_FLAGS, `Usage: node plugins.mjs skill <id>\n`);

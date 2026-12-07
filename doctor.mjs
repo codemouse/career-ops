@@ -173,20 +173,6 @@ const CHECK_DATA = argv.includes('--check-data');
 
 const cliFlag = flagValue(argv, '--cli') ?? null;
 
-// Rotated on every clean run so a repeat `npm run doctor` doesn't feel canned.
-// Purely cosmetic — never read by --json or any test, so free to edit/extend.
-const READY_LINES = [
-  "You're ready to go!",
-  'All green. Go find something worth applying to.',
-  'Clean bill of health.',
-  'Nothing standing between you and the job hunt now.',
-  'Fully wired up.',
-];
-function pick(list) {
-  return list[Math.floor(Math.random() * list.length)];
-}
-
-
 // ANSI colors (only on TTY)
 const isTTY = process.stdout.isTTY;
 const green = (s) => isTTY ? `\x1b[32m${s}\x1b[0m` : s;
@@ -1832,7 +1818,7 @@ async function main() {
       console.log(`Result: ${setupNote}${warnNote}.`);
       console.log(setupHint);
     } else {
-      console.log(`Result: All checks passed${warnNote}. ${pick(READY_LINES)} Open your AI CLI in this folder (${CLI_NAMES}) to start.`);
+      console.log(`Result: All checks passed${warnNote}. You're ready to go! Open your AI CLI in this folder (${CLI_NAMES}) to start.`);
     }
     console.log('');
     console.log('Join the community: https://discord.gg/8pRpHETxa4');

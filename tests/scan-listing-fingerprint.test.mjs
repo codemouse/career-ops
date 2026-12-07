@@ -158,7 +158,7 @@ try {
     };
     refreshListingKey(malformedProviderIdentity);
     if (malformedProviderIdentity.listingKey === ''
-        && formatScanHistoryRow(malformedProviderIdentity, '2026-10-03').endsWith('\t')) {
+        && formatScanHistoryRow(malformedProviderIdentity, '2026-10-03').split('\t')[14] === '') {
       pass('an invalid provider identity clears a stale listing_key before history output');
     } else fail('an invalid provider identity leaked a stale listing_key into history output');
   } finally {
