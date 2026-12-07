@@ -281,7 +281,7 @@
       <div id="rulesPanel" class="tab-panel is-hidden" role="tabpanel" aria-labelledby="rulesTabBtn">
         <section class="card">
           <h2 class="section-title">Auto-Exclude Rules<span id="rulesCount" class="reports-count"></span></h2>
-          <p class="section-sub">Rules taught from "Reject + Save Filters" on the Pending Pipeline tab. A pending row matching any rule below is hidden by default (see the "Hidden: N" pill on that tab).</p>
+          <p class="section-sub">Rules taught from "Discard + Save Filters" on the Pending Pipeline tab. A pending row matching any rule below is hidden by default (see the "Hidden: N" pill on that tab).</p>
           <div class="pipeline-toolbar">
             <label class="pipeline-search">
               Search
@@ -318,7 +318,7 @@
 
   <dialog id="rejectModal" class="reject-modal">
     <form id="rejectForm" class="reject-form">
-      <h3>Reject and Teach Filters</h3>
+      <h3>Discard and Teach Filters</h3>
       <p class="reject-subtitle">Choose why this is not a fit — the root cause decides what gets auto-excluded next time.</p>
 
       <label>
@@ -348,7 +348,7 @@
 
       <div class="actions reject-actions">
         <button type="button" id="rejectCancelBtn" class="secondary">Cancel</button>
-        <button type="submit" id="rejectConfirmBtn">Reject + Save Filters</button>
+        <button type="submit" id="rejectConfirmBtn">Discard + Save Filters</button>
       </div>
     </form>
   </dialog>

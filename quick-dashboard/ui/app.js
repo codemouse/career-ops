@@ -1192,7 +1192,7 @@ async function renderRulesTable() {
   updateRulesSortIndicators();
 
   if (!allRules.length) {
-    rulesTableBody.innerHTML = '<tr><td colspan="8" class="empty-state">No rules yet — reject a pending item and check a filter box to teach one.</td></tr>';
+    rulesTableBody.innerHTML = '<tr><td colspan="8" class="empty-state">No rules yet — discard a pending item and check a filter box to teach one.</td></tr>';
     return;
   }
   if (!rules.length) {
@@ -2313,7 +2313,7 @@ function makeRejectActionButton(item) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'secondary action-reject';
-  btn.textContent = 'Reject';
+  btn.textContent = 'Discard';
   btn.addEventListener('click', async () => {
     const rule = await promptRejectRule(item);
     if (!rule) return;
@@ -2325,19 +2325,19 @@ function makeRejectActionButton(item) {
         body: JSON.stringify({ item: rowPayload, action: 'reject', rejectRule: hasAnyRuleScope(rule) ? rule : null }),
       });
     } catch (err) {
-      window.alert(formatActionError('Reject failed', err));
+      window.alert(formatActionError('Discard failed', err));
       return;
     }
 
     if (result?.filterRuleError) {
-      window.alert(formatActionError('Rejected, but the filter rule was not saved', result.filterRuleError));
+      window.alert(formatActionError('Discarded, but the filter rule was not saved', result.filterRuleError));
     }
 
     try {
       await loadFitFilters();
       await loadPipeline();
     } catch (refreshErr) {
-      window.alert(formatActionError('Rejected, but refresh failed', refreshErr));
+      window.alert(formatActionError('Discarded, but refresh failed', refreshErr));
     }
   });
   return btn;
