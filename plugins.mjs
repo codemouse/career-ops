@@ -70,6 +70,8 @@ function sanitizeJob(job) {
   if (typeof job.company === 'string') out.company = job.company.trim();
   if (typeof job.location === 'string') out.location = job.location.trim();
   if (job.salary !== undefined) out.salary = job.salary;
+  // Local (fork): the Gmail plugin's "source: …" label, used by dedupe and quick-dashboard.
+  if (typeof job.note === 'string' && job.note.trim()) out.note = job.note.trim();
   return out;
 }
 
@@ -167,7 +169,11 @@ export function admitPluginJobs(found, { id, jobPostings = false, pipelineUrls =
   const discoveryFilters = jobPostings
     ? { config }
     : { titleFilter: () => true, locationFilter: () => true, blacklist: new Map() };
-  const gate = createAdmissionGate({ ...discoveryFilters, ...gateOptions });
+  // Local (fork): email leads often have no readable title ("Job lead #123") and
+  // are filtered later by quick-dashboard's rules, so portals.yml title/location
+  // filters do not apply to Gmail. Seen and blacklist checks still do.
+  const emailFilters = id === 'gmail' ? { titleFilter: () => true, locationFilter: () => true } : {};
+  const gate = createAdmissionGate({ ...discoveryFilters, ...emailFilters, ...gateOptions });
   // Dedup against the pipeline entries the gate still holds as seen. A
   // checked-off entry whose scan-history rows the recheck window released is
   // not one of them, so it comes back through plugin ingest as it does through
