@@ -4325,8 +4325,10 @@ function offersMissingFromPipeline(offers, pipelineText, historyText = '', polic
 
 // Local (fork): the same role can arrive twice under different URLs (a digest
 // email and a portal scan, or two tracking links). Skip an incoming offer whose
-// company + role + source already has an open pipeline row. Offers with no
-// company are never collapsed, and existing rows are never rewritten.
+// company + role + source already has an open pipeline row. Only email-alert
+// leads (note "source: …") are collapsed: portal scans carry cities and
+// requisitions that the checks above already tell apart. Offers with no company
+// are never collapsed, and existing rows are never rewritten.
 const SOURCE_HOSTS = [
   'linkedin', 'glassdoor', 'fractionaljobs', 'builtin', 'adzuna', 'ashby',
   'greenhouse', 'lever', 'workday', 'lensa', 'substack', 'beehiiv',
@@ -4360,6 +4362,7 @@ function dropSameRoleFromSource(offers, pipelineText) {
     if (key) seen.add(key);
   }
   return offers.filter((offer) => {
+    if (!/^source:/i.test(String(offer.note || ''))) return true;
     const requisitionId = typeof offer.requisitionId === 'string' ? offer.requisitionId : '';
     const key = sameRoleKey(offer.company, offer.title, pipelineSource(offer.url, offer.note), requisitionId);
     if (key && seen.has(key)) return false;
