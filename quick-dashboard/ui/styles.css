@@ -2410,3 +2410,7 @@ html.theme-dark .tracker-field-indicator.is-error {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.plugin-auth-banner button[hidden] {
+  display: none;
+}

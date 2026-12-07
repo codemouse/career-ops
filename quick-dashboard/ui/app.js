@@ -176,7 +176,13 @@ const pipelineFilters = {
 refreshBtn.addEventListener('click', loadAll);
 scanBtn.addEventListener('click', runScan);
 enrichPendingBtn?.addEventListener('click', runEnrichPending);
-pluginAuthReauthBtn?.addEventListener('click', startGmailReauth);
+pluginAuthReauthBtn?.addEventListener('click', () => signIn('google'));
+document.getElementById('googleConnectBtn')?.addEventListener('click', () => signIn('google'));
+document.getElementById('linkedinReauthBtn')?.addEventListener('click', () => signIn('linkedin'));
+document.getElementById('linkedinConnectBtn')?.addEventListener('click', () => signIn('linkedin'));
+// Notice an expiry without a manual refresh.
+window.addEventListener('focus', () => loadPluginAuthStatus());
+setInterval(() => loadPluginAuthStatus(), 60_000);
 statusForm.addEventListener('submit', submitStatus);
 startTabBtn?.addEventListener('click', () => setActiveTab('start'));
 pipelineTabBtn?.addEventListener('click', () => setActiveTab('pipeline'));
@@ -2632,6 +2638,7 @@ async function runEnrichPending() {
   try {
     const data = await api('/api/pipeline/enrich-sources', { method: 'POST' });
     showToast(data.summary || 'Enrichment finished.', data.status === 0 ? 'success' : 'error');
+    loadPluginAuthStatus();
     await loadPipeline();
   } catch (err) {
     showToast(formatActionError('Enrich Pending failed', err), 'error');
@@ -2641,24 +2648,67 @@ async function runEnrichPending() {
   }
 }
 
-// Only gmail ships a reauth script today; the banner/button hardcode it, and
-// this list is what decides whether the banner shows at all.
-const REAUTHABLE_PLUGINS = new Set(['gmail']);
+// Sign-in state for the two services: the top-bar buttons always allow a
+// fresh login, and the banner appears when a saved one has expired.
+const CONNECTIONS = {
+  linkedin: { name: 'LinkedIn', top: 'linkedinConnectBtn', banner: 'linkedinReauthBtn', impact: 'LinkedIn jobs can\'t be evaluated or enriched' },
+  google: { name: 'Google', top: 'googleConnectBtn', banner: 'pluginAuthReauthBtn', impact: 'new Gmail leads are not being picked up' },
+};
+const signingIn = new Set();
 
 async function loadPluginAuthStatus() {
-  if (!pluginAuthBanner) return;
+  let states;
   try {
-    const data = await api('/api/plugins/status');
-    const broken = (data.plugins || []).filter((p) => p.needsReauth && REAUTHABLE_PLUGINS.has(p.id));
-    if (broken.length === 0) {
-      pluginAuthBanner.hidden = true;
-      return;
-    }
-    const names = broken.map((p) => p.id).join(', ');
-    pluginAuthBannerText.textContent = `⚠ ${names} needs re-authentication — the job scanner won't pick up new leads from it until fixed.`;
-    pluginAuthBanner.hidden = false;
+    states = await api('/api/connections');
   } catch {
-    // Best-effort signal — a failed status check should never block the rest of the dashboard.
+    return; // Best-effort signal — never block the rest of the dashboard.
+  }
+  const expired = [];
+  for (const [key, c] of Object.entries(CONNECTIONS)) {
+    const state = states[key];
+    const top = document.getElementById(c.top);
+    const banner = document.getElementById(c.banner);
+    if (banner) banner.hidden = state !== 'expired';
+    if (state === 'expired') expired.push(`${c.name} sign-in expired: ${c.impact}.`);
+    if (top && !signingIn.has(key)) {
+      top.textContent = state === 'connected' ? `${c.name} ✓` : `Sign in to ${c.name}`;
+      top.title = state === 'connected' ? `${c.name} is connected. Click to sign in again.` : `Sign in to ${c.name}`;
+    }
+  }
+  if (!pluginAuthBanner) return;
+  pluginAuthBannerText.textContent = expired.length ? `⚠ ${expired.join(' ')}` : '';
+  pluginAuthBanner.hidden = expired.length === 0;
+}
+
+async function signIn(key) {
+  if (signingIn.has(key)) return;
+  signingIn.add(key);
+  const c = CONNECTIONS[key];
+  const buttons = [c.top, c.banner].map((id) => document.getElementById(id)).filter(Boolean);
+  const labels = buttons.map((b) => b.textContent);
+  buttons.forEach((b) => { b.disabled = true; b.textContent = 'Waiting for sign-in...'; });
+  try {
+    if (key === 'google') await startGmailReauth();
+    else await startLinkedInLogin();
+  } catch (err) {
+    showToast(formatActionError(`${c.name} sign-in failed`, err), 'error');
+  } finally {
+    signingIn.delete(key);
+    buttons.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+    await loadPluginAuthStatus();
+  }
+}
+
+async function startLinkedInLogin() {
+  await api('/api/linkedin/login/start', { method: 'POST' });
+  showToast('A LinkedIn window is opening. Sign in there; it closes by itself.', 'success');
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const status = await api('/api/linkedin/login/status');
+    if (status.state === 'pending') continue;
+    if (status.state !== 'success') throw new Error(status.error || 'sign-in did not finish');
+    showToast('LinkedIn connected.', 'success');
+    return;
   }
 }
 
@@ -2667,20 +2717,8 @@ async function loadPluginAuthStatus() {
 // call — it starts the server-side helper, opens the auth URL as soon as the
 // server captures it, then polls until the helper process exits.
 async function startGmailReauth() {
-  pluginAuthReauthBtn.disabled = true;
-  pluginAuthReauthBtn.textContent = 'Starting...';
-  try {
-    await api('/api/plugins/gmail/reauth/start', { method: 'POST' });
-    showToast('Opening Google sign-in for Gmail re-authentication…', 'success');
-    await pollGmailReauth();
-  } catch (err) {
-    showToast(formatActionError('Could not start re-authentication', err), 'error');
-    pluginAuthReauthBtn.disabled = false;
-    pluginAuthReauthBtn.textContent = 'Re-authenticate';
-  }
-}
-
-async function pollGmailReauth() {
+  await api('/api/plugins/gmail/reauth/start', { method: 'POST' });
+  showToast('Opening Google sign-in for Gmail…', 'success');
   let openedAuthUrl = false;
   for (;;) {
     await new Promise((r) => setTimeout(r, 1500));
@@ -2690,28 +2728,18 @@ async function pollGmailReauth() {
     } catch {
       continue; // transient — keep polling rather than abandoning an in-flight reauth
     }
-
     if (!openedAuthUrl && status.authUrl) {
       openedAuthUrl = true;
       window.open(status.authUrl, '_blank', 'noopener');
-      pluginAuthReauthBtn.textContent = 'Waiting for sign-in...';
     }
-
     if (status.state === 'success') {
-      showToast('Gmail re-authenticated — .env updated.', 'success');
-      pluginAuthReauthBtn.disabled = false;
-      pluginAuthReauthBtn.textContent = 'Re-authenticate';
-      await loadPluginAuthStatus();
+      showToast('Google connected — .env updated.', 'success');
       return;
     }
     if (status.state === 'error') {
       const detail = (status.stderr || status.stdout || '').trim().split('\n').filter(Boolean).slice(-2).join(' — ');
-      showToast(formatActionError('Gmail re-authentication failed', new Error(detail || 'unknown error')), 'error');
-      pluginAuthReauthBtn.disabled = false;
-      pluginAuthReauthBtn.textContent = 'Re-authenticate';
-      return;
+      throw new Error(detail || 'unknown error');
     }
-    // state === 'pending': keep polling.
   }
 }
 
@@ -3670,6 +3698,7 @@ async function startEvaluationJob(job) {
             } else {
               job.status = 'error';
               job.error = payload.error || '';
+              loadPluginAuthStatus();
               showToast(payload.error || `Evaluation exited with code ${payload.code}`, 'error');
             }
             renderEvaluationJobs();

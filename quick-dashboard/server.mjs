@@ -10,6 +10,7 @@ import { cell, resolvePdfIndexPath } from '../tracker-utils.mjs';
 import { parsePdfIndex } from '../find.mjs';
 import { parseScanHistoryLine } from '../lib/scan-history-columns.mjs';
 import { LINKEDIN_JOB_RE, readLinkedInPosting } from './linkedin-read.mjs';
+import { linkedInSessionState, markLinkedInExpired } from './linkedin-auth.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -62,6 +63,18 @@ function handleApi(req, res, path) {
     if (out.status !== 0) return json(res, 500, { error: out.stderr || out.stdout || 'plugins.mjs status failed' });
     try { return json(res, 200, { plugins: JSON.parse(out.stdout) }); }
     catch { return json(res, 500, { error: 'could not parse plugins.mjs status output' }); }
+  }
+
+  if (req.method === 'GET' && path === '/api/connections') {
+    return json(res, 200, readConnections());
+  }
+
+  if (req.method === 'POST' && path === '/api/linkedin/login/start') {
+    return json(res, 200, startLinkedInLogin());
+  }
+
+  if (req.method === 'GET' && path === '/api/linkedin/login/status') {
+    return json(res, 200, linkedInLoginStatus());
   }
 
   if (req.method === 'POST' && path === '/api/plugins/gmail/reauth/start') {
@@ -1531,6 +1544,44 @@ function runNode(args) {
   };
 }
 
+const linkedInSessionPath = resolve(root, '.linkedin-session.json');
+const linkedInFlagPath = resolve(webDataDir, 'linkedin-expired');
+
+// Each side is 'connected', 'expired' or 'not_connected'. Google expiry is only
+// noticed when a Gmail pull runs (plugins/_engine.mjs records it).
+function readConnections() {
+  const linkedin = linkedInSessionState(linkedInSessionPath, linkedInFlagPath);
+
+  let hasToken = false;
+  try { hasToken = /^GMAIL_REFRESH_TOKEN=\S+/m.test(readFileSync(resolve(root, '.env'), 'utf8')); } catch { /* no .env */ }
+  let expired = false;
+  try { expired = Boolean(JSON.parse(readFileSync(resolve(root, 'data', 'plugin-status.json'), 'utf8')).gmail?.needsReauth); } catch { /* none recorded */ }
+  const google = expired ? 'expired' : (hasToken ? 'connected' : 'not_connected');
+
+  return { linkedin, google };
+}
+
+let linkedInLogin = null;
+
+function startLinkedInLogin() {
+  if (linkedInLogin?.state === 'pending') return { ok: true, pending: true };
+  const session = { state: 'pending', error: '' };
+  linkedInLogin = session;
+  const child = spawn('node', ['linkedin-login.mjs'], { cwd: root });
+  session.child = child;
+  child.stdout.resume();
+  child.stderr.on('data', (chunk) => { session.error += chunk; });
+  child.on('error', (err) => { session.state = 'error'; session.error = String(err?.message || err); });
+  child.on('close', (code) => { session.state = code === 0 ? 'success' : 'error'; });
+  return { ok: true, pending: true };
+}
+
+function linkedInLoginStatus() {
+  if (!linkedInLogin) return { state: 'idle' };
+  return { state: linkedInLogin.state, error: linkedInLogin.error.trim().split('\n')[0] };
+}
+process.on('exit', () => { if (linkedInLogin?.state === 'pending') linkedInLogin.child.kill(); });
+
 // gmail reauth is interactive by nature (opens a Google consent page, waits
 // for the browser redirect) — it can't be a request/response API call. This
 // module-level session tracks the one in-flight child process: the start
@@ -1722,6 +1773,9 @@ async function runEnrichPipeline() {
   const other = await runEnrichScript(['enrich-pipeline.mjs']);
   // Slower than the script's 300ms default: this uses the user's own account.
   const linkedin = await runEnrichScript(['enrich-linkedin-pipeline.mjs', '--throttle=2000']);
+  if (/Session looks invalid or expired \(.*(sign ?in|log ?in|sign ?up|authwall)/i.test(linkedin.stderr)) {
+    markLinkedInExpired(linkedInFlagPath);
+  }
   const outcome = (r) => {
     const out = `${r.stdout}\n${r.stderr}`;
     const counts = out.match(/^(Enriched|Closed \(moved to Processed\)|Unresolved): \d+/gm);
@@ -2228,7 +2282,8 @@ async function streamEvaluate(req, res, url) {
   let jdFile = '';
   if (LINKEDIN_JOB_RE.test(url)) {
     sendEvent('text', { text: 'Reading the posting from LinkedIn...\n' });
-    const posting = await readLinkedInPosting(url, resolve(root, '.linkedin-session.json'));
+    const posting = await readLinkedInPosting(url, linkedInSessionPath);
+    if (posting.status === 'login_required') markLinkedInExpired(linkedInFlagPath);
     if (res.destroyed) return;
     if (posting.status !== 'ok') {
       if (posting.status === 'closed') {

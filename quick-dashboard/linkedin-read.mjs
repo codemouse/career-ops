@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 
 export const LINKEDIN_JOB_RE = /^https?:\/\/(?:www\.)?linkedin\.com\/(?:comm\/)?jobs\/view\/\d+/i;
 
-export const LOGIN_HINT = 'Run "npm run linkedin:login" in a terminal, then retry.';
+export const LOGIN_HINT = 'Click the LinkedIn sign-in button at the top, then retry.';
 
 export function classifyLinkedInPage({ finalUrl = '', text = '' }) {
   let path = '';

@@ -35,13 +35,16 @@
     </div>
     <div class="actions topbar-actions">
       <button id="themeToggleBtn" class="secondary theme-toggle-btn" type="button" aria-pressed="false">🌙 Dark</button>
+      <button id="linkedinConnectBtn" class="secondary" type="button">LinkedIn</button>
+      <button id="googleConnectBtn" class="secondary" type="button">Google</button>
       <button id="refreshBtn">Refresh</button>
     </div>
   </header>
 
   <div id="pluginAuthBanner" class="plugin-auth-banner" hidden>
     <span id="pluginAuthBannerText"></span>
-    <button id="pluginAuthReauthBtn" type="button">Re-authenticate</button>
+    <button id="linkedinReauthBtn" type="button" hidden>Sign in to LinkedIn</button>
+    <button id="pluginAuthReauthBtn" type="button" hidden>Sign in to Google</button>
   </div>
 
   <main class="layout">

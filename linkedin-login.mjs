@@ -8,7 +8,8 @@
  * not documented behavior. enrich-linkedin-pipeline.mjs and any future
  * LinkedIn-reading tool need a real session to get past it. Browser
  * automation can't complete LinkedIn's login (password + likely 2FA/captcha)
- * unattended, so this opens a headed browser and waits for a human.
+ * unattended, so this opens a headed browser and waits for a human. The session
+ * is saved as soon as the sign-in completes, so the dashboard can run this too.
  *
  * Usage:
  *   node linkedin-login.mjs
@@ -19,39 +20,34 @@
  */
 
 import { chromium } from 'playwright';
-import { writeFileSync } from 'fs';
-import readline from 'node:readline';
+import { chmodSync } from 'fs';
+import { isSignedIn } from './quick-dashboard/linkedin-auth.mjs';
 
 const SESSION_FILE = '.linkedin-session.json';
 
-function waitForEnter(prompt) {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((resolve) => rl.question(prompt, () => { rl.close(); resolve(); }));
-}
+const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 
 async function main() {
-  console.log('Opening a browser window — log into LinkedIn there, then come back here.\n');
+  console.log('Opening a browser window — log into LinkedIn there. This saves and closes by itself.\n');
   const browser = await chromium.launch({ headless: false });
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto('https://www.linkedin.com/login');
 
-  await waitForEnter('Press Enter once you are logged in and see your LinkedIn feed... ');
-
-  // Verify: an authenticated session lands on /feed (or at least clears the
-  // login form) when re-navigated to the login URL.
-  await page.goto('https://www.linkedin.com/login');
-  const url = page.url();
-  if (url.includes('/login') || url.includes('/authwall')) {
-    console.error(`\nStill looks logged out (landed on ${url}). Run this again once you're able to reach your feed.`);
-    await browser.close();
-    process.exit(1);
+  const deadline = Date.now() + SIGN_IN_TIMEOUT_MS;
+  while (!isSignedIn(page.url(), await context.cookies())) {
+    if (page.isClosed()) throw new Error('The sign-in window was closed before login finished.');
+    if (Date.now() > deadline) {
+      await browser.close();
+      throw new Error('Timed out waiting for the LinkedIn sign-in.');
+    }
+    await new Promise((r) => setTimeout(r, 1000));
   }
 
   await context.storageState({ path: SESSION_FILE });
+  chmodSync(SESSION_FILE, 0o600); // a session credential: owner-only
   await browser.close();
   console.log(`\nSaved session to ${SESSION_FILE}. This file is gitignored — never commit it.`);
-  console.log('Sessions expire after some time; re-run this script if enrich-linkedin-pipeline.mjs starts reporting it needs a fresh login.');
 }
 
 main().catch((err) => {
