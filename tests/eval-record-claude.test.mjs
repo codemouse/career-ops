@@ -76,7 +76,7 @@ try {
     score_evidence: { cv_match: 'supported', north_star: 'partial', compensation: 'unknown', culture: 'partial', red_flags: 'supported' },
     confidence_gaps: [], positioning_band: 'target', positioning_band_reason: 'Same level and scope as the current role.',
     positioning_band_evidence: { role_family: 'supported', seniority: 'supported', required_experience: 'partial', scope: 'partial' },
-    evidence_freshness: 'not_evaluated', posting_location: null,
+    evidence_freshness: 'not_evaluated', posting_location: null, location: null, posted_date: null,
     via: null, company_confidential: false, advertised_comp: null, reports_to: 'VP Eng',
     requirement_importance: [{ requirement: 'x', jd_signal: 'quote', evidence: 'stated', importance: 'high', match: 'strong' }],
     risk_summary: {
