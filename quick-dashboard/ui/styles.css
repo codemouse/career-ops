@@ -2414,3 +2414,9 @@ html.theme-dark .tracker-field-indicator.is-error {
 .plugin-auth-banner button[hidden] {
   display: none;
 }
+
+.no-reveal .pipeline-row {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}

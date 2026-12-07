@@ -2626,27 +2626,62 @@ async function runScan() {
   }
 }
 
-// Backfills company/title/location for pending rows still showing a
-// placeholder (blank company, "Job lead #id", etc.) from BuiltIn,
-// FractionalJobs, Adzuna, and Glassdoor — see enrich-pipeline.mjs. LinkedIn
-// isn't included here: it needs its own authenticated session
-// (linkedin-login.mjs), so it has its own separate script/button-free path
-// (`npm run linkedin:enrich`) rather than one this button can silently skip.
+// Backfills company/title/location for pending rows. The run happens on the
+// server; this follows it and redraws the list as rows are saved.
 async function runEnrichPending() {
-  enrichPendingBtn.disabled = true;
-  enrichPendingBtn.textContent = 'Enriching...';
   try {
-    const data = await api('/api/pipeline/enrich-sources', { method: 'POST' });
-    showToast(data.summary || 'Enrichment finished.', data.status === 0 ? 'success' : 'error');
-    loadPluginAuthStatus();
-    await loadPipeline();
+    await followEnrichRun(await api('/api/pipeline/enrich-sources', { method: 'POST' }));
   } catch (err) {
     showToast(formatActionError('Enrich Pending failed', err), 'error');
+  }
+}
+
+let followingEnrich = false;
+
+async function followEnrichRun(status) {
+  if (followingEnrich) return;
+  followingEnrich = true;
+  enrichPendingBtn.disabled = true;
+  let shown = 0;
+  try {
+    while (status.running) {
+      enrichPendingBtn.textContent = status.total
+        ? `Enriching ${status.stage} ${status.done}/${status.total}`
+        : 'Enriching...';
+      if (status.saved !== shown) {
+        shown = status.saved;
+        await reloadPipelineInPlace();
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      status = await api('/api/pipeline/enrich-sources');
+    }
+    showToast(status.summary || 'Enrichment finished.', status.status === 0 ? 'success' : 'error');
+    loadPluginAuthStatus();
+    await reloadPipelineInPlace();
   } finally {
+    followingEnrich = false;
     enrichPendingBtn.disabled = false;
     enrichPendingBtn.textContent = 'Enrich Pending';
   }
 }
+
+// Redraws without replaying the row animation or losing the scroll position.
+async function reloadPipelineInPlace() {
+  const table = document.getElementById('pendingTable');
+  const wrap = table?.closest('.table-wrap');
+  table?.classList.add('no-reveal');
+  const top = wrap?.scrollTop || 0;
+  const left = wrap?.scrollLeft || 0;
+  const pageY = window.scrollY;
+  await loadPipeline();
+  if (wrap) { wrap.scrollTop = top; wrap.scrollLeft = left; }
+  window.scrollTo(window.scrollX, pageY);
+}
+
+// A page reload during a run picks the progress back up.
+api('/api/pipeline/enrich-sources')
+  .then((status) => { if (status.running) return followEnrichRun(status); })
+  .catch(() => {});
 
 // Sign-in state for the two services: the top-bar buttons always allow a
 // fresh login, and the banner appears when a saved one has expired.

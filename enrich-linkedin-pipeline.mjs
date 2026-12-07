@@ -184,6 +184,17 @@ export function applyEnrichment(text, updates, strikeNote) {
   return { text: kept.join('\n'), enriched, closed: struck.length };
 }
 
+/** Saves some results now, so progress shows while a run is still going. */
+export async function saveEnrichment(path, updates, strikeNote, dryRun) {
+  let outcome;
+  // Read, apply and write with no await in between, under the lock.
+  await withPipelineLock(path, async () => {
+    outcome = applyEnrichment(readFileSync(path, 'utf-8'), updates, strikeNote);
+    if (!dryRun) writeFileSync(path, outcome.text);
+  });
+  return outcome;
+}
+
 export async function fetchLinkedInPosting(context, id) {
   const res = await context.request.get(`https://www.linkedin.com/jobs/view/${id}/`);
   const text = await res.text();
@@ -253,57 +264,54 @@ async function main() {
     process.exit(1);
   }
 
-  const results = new Map(); // id -> fetchLinkedInPosting() result
-  results.set(uniqueIds[0], canary);
-  for (let i = 1; i < uniqueIds.length; i++) {
+  const strikeNote = 'posting expired (liveness sweep: no longer accepting applications)';
+  let enriched = 0, closed = 0, failed = 0;
+  const failedIds = [];
+  const closedCompanies = new Set();
+
+  for (let i = 0; i < uniqueIds.length; i++) {
     const id = uniqueIds[i];
-    try {
-      results.set(id, await fetchLinkedInPosting(context, id));
-    } catch (e) {
-      results.set(id, { ok: false, reason: String(e.message || e) });
+    let r = canary;
+    if (i > 0) {
+      const wait = jitteredDelayMs(throttleBaseMs);
+      if (wait) await sleep(wait);
+      try {
+        r = await fetchLinkedInPosting(context, id);
+      } catch (e) {
+        r = { ok: false, reason: String(e.message || e) };
+      }
     }
-    const wait = jitteredDelayMs(throttleBaseMs);
-    if (wait) await sleep(wait);
+
+    if (!r.ok && !r.closed) {
+      failed++;
+      failedIds.push(`${id} (${r.reason})`);
+    } else {
+      const updates = new Map();
+      for (const row of targets.filter((t) => t.id === id)) {
+        updates.set(row.positional[0], {
+          before: row.positional,
+          closed: r.closed,
+          company: r.ok ? r.company : '',
+          role: r.ok ? r.role : '',
+          location: r.closed ? '' : r.location,
+          posted: r.closed ? '' : r.posted,
+        });
+        if (r.closed) closedCompanies.add((r.ok && r.company) || (row.positional[1] || '').trim());
+      }
+      const outcome = await saveEnrichment(PIPELINE_PATH, updates, strikeNote, dryRun);
+      enriched += outcome.enriched;
+      closed += outcome.closed;
+    }
+    console.log(`PROGRESS ${i + 1}/${uniqueIds.length}`);
   }
   await browser.close();
 
-  let failed = 0;
-  const failedIds = [];
-  const updates = new Map();
-  const closedCompanies = new Set();
-  for (const row of targets) {
-    const r = results.get(row.id);
-    if (!r) continue;
-    if (!r.ok && !r.closed) {
-      failed++;
-      failedIds.push(`${row.id} (${r.reason})`);
-      continue;
-    }
-    updates.set(row.positional[0], {
-      before: row.positional,
-      closed: r.closed,
-      company: r.ok ? r.company : '',
-      role: r.ok ? r.role : '',
-      location: r.closed ? '' : r.location,
-      posted: r.closed ? '' : r.posted,
-    });
-    if (r.closed) closedCompanies.add((r.ok && r.company) || (row.positional[1] || '').trim());
-  }
-
-  const strikeNote = 'posting expired (liveness sweep: no longer accepting applications)';
-  // Read, apply and write with no await in between, under the lock.
-  let outcome;
-  await withPipelineLock(PIPELINE_PATH, async () => {
-    outcome = applyEnrichment(readFileSync(PIPELINE_PATH, 'utf-8'), updates, strikeNote);
-    if (!dryRun) writeFileSync(PIPELINE_PATH, outcome.text);
-  });
-
-  console.log(`Enriched: ${outcome.enriched}`);
-  console.log(`Closed (moved to Processed): ${outcome.closed}`);
+  console.log(`Enriched: ${enriched}`);
+  console.log(`Closed (moved to Processed): ${closed}`);
   if (failed) console.log(`Unresolved: ${failed} — ${failedIds.join(', ')}`);
 
   // Flag — never auto-write — tracker rows whose company matches a closed posting.
-  if (outcome.closed && existsSync(TRACKER_PATH)) {
+  if (closed && existsSync(TRACKER_PATH)) {
     const tracker = readFileSync(TRACKER_PATH, 'utf-8');
     const flagged = [...closedCompanies].filter((c) => c && tracker.includes(`| ${c} |`));
     if (flagged.length) {

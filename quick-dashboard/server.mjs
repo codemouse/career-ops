@@ -158,10 +158,11 @@ function handleApi(req, res, path) {
   }
 
   if (req.method === 'POST' && path === '/api/pipeline/enrich-sources') {
-    return readBody(req, res, async () => {
-      const result = await runEnrichPipeline();
-      return json(res, 200, result);
-    });
+    return json(res, 200, startEnrichRun());
+  }
+
+  if (req.method === 'GET' && path === '/api/pipeline/enrich-sources') {
+    return json(res, 200, enrichRunStatus());
   }
 
   if (req.method === 'GET' && path === '/api/fit-filters') {
@@ -1769,10 +1770,35 @@ function runCareerOpsPdfOnDemand(company, reportNumber) {
 // rendered browser), so a sweep of even a modest backlog can run well past
 // spawnSync-friendly durations. spawnSync would freeze every other endpoint
 // (including plain page loads) for the whole sweep.
-async function runEnrichPipeline() {
-  const other = await runEnrichScript(['enrich-pipeline.mjs']);
+// One run at a time, in the background; the page polls its progress and reloads
+// the list as rows are saved.
+let enrichRun = null;
+
+function startEnrichRun() {
+  if (!enrichRun?.running) {
+    const run = { running: true, stage: 'LinkedIn', done: 0, total: 0, saved: 0, status: 0, summary: '' };
+    enrichRun = run;
+    runEnrichPipeline(run)
+      .then((result) => Object.assign(run, { status: result.status, summary: result.summary }))
+      .catch((err) => Object.assign(run, { status: 1, summary: String(err?.message || err) }))
+      .finally(() => { run.running = false; });
+  }
+  return enrichRunStatus();
+}
+
+function enrichRunStatus() {
+  return enrichRun || { running: false };
+}
+
+async function runEnrichPipeline(run) {
+  const progress = (stage) => (done, total) => {
+    Object.assign(run, { stage, done, total });
+    run.saved += 1;
+  };
   // Slower than the script's 300ms default: this uses the user's own account.
-  const linkedin = await runEnrichScript(['enrich-linkedin-pipeline.mjs', '--throttle=2000']);
+  const linkedin = await runEnrichScript(['enrich-linkedin-pipeline.mjs', '--throttle=2000'], progress('LinkedIn'));
+  Object.assign(run, { stage: 'other sites', done: 0, total: 0 });
+  const other = await runEnrichScript(['enrich-pipeline.mjs'], progress('other sites'));
   if (/Session looks invalid or expired \(.*(sign ?in|log ?in|sign ?up|authwall)/i.test(linkedin.stderr)) {
     markLinkedInExpired(linkedInFlagPath);
   }
@@ -1790,12 +1816,15 @@ async function runEnrichPipeline() {
   };
 }
 
-function runEnrichScript(args) {
+function runEnrichScript(args, onProgress = () => {}) {
   return new Promise((resolvePromise) => {
     const child = spawn('node', args, { cwd: root, encoding: 'utf8' });
     let stdout = '';
     let stderr = '';
-    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      for (const m of String(chunk).matchAll(/^PROGRESS (\d+)\/(\d+)$/gm)) onProgress(Number(m[1]), Number(m[2]));
+    });
     child.stderr.on('data', (chunk) => { stderr += chunk; });
     child.on('error', (err) => {
       resolvePromise({ status: 1, stdout: stdout.trim(), stderr: String(err?.message || err) });
