@@ -3976,6 +3976,8 @@ export function formatScanHistoryRow(offer, date, status = 'added') {
     // Job.employmentType, normalized again so a local parser's raw label
     // ("Contractor") is stored the way a provider's is; '' when unknown.
     employment_type: normalizeEmploymentType(offer.employmentType) ?? '',
+    // Local (fork): ingest timestamp, as opposed to the first_seen scan date.
+    added_at: new Date().toISOString(),
   };
   return SCAN_HISTORY_COLUMNS.map((name) => sanitizeTsvField(record[name])).join('\t');
 }
@@ -4321,6 +4323,51 @@ function offersMissingFromPipeline(offers, pipelineText, historyText = '', polic
   return fresh;
 }
 
+// Local (fork): the same role can arrive twice under different URLs (a digest
+// email and a portal scan, or two tracking links). Skip an incoming offer whose
+// company + role + source already has an open pipeline row. Offers with no
+// company are never collapsed, and existing rows are never rewritten.
+const SOURCE_HOSTS = [
+  'linkedin', 'glassdoor', 'fractionaljobs', 'builtin', 'adzuna', 'ashby',
+  'greenhouse', 'lever', 'workday', 'lensa', 'substack', 'beehiiv',
+];
+
+function pipelineSource(url, note) {
+  const fromNote = String(note || '').match(/source:\s*([^;|]+)/i);
+  if (fromNote) return fromNote[1].trim().toLowerCase();
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return SOURCE_HOSTS.find((name) => host.includes(name)) ?? host;
+  } catch {
+    return 'unknown';
+  }
+}
+
+function sameRoleKey(company, role, source, requisitionId = '') {
+  const companyKey = normalizeCompany(company || '');
+  const roleKey = normalizeRoleForDedup(role || '');
+  return companyKey && roleKey ? [companyKey, roleKey, source, requisitionId].join('::') : '';
+}
+
+function dropSameRoleFromSource(offers, pipelineText) {
+  const seen = new Set();
+  for (const line of pipelineText.split(/\r?\n/)) {
+    const row = line.trim().match(/^- \[ \]\s+(.*)$/);
+    if (!row) continue;
+    const parts = row[1].split(' | ').map((part) => part.trim());
+    const note = parts.find((part) => /^note:/i.test(part));
+    const key = sameRoleKey(parts[1], parts[2], pipelineSource(parts[0], note));
+    if (key) seen.add(key);
+  }
+  return offers.filter((offer) => {
+    const requisitionId = typeof offer.requisitionId === 'string' ? offer.requisitionId : '';
+    const key = sameRoleKey(offer.company, offer.title, pipelineSource(offer.url, offer.note), requisitionId);
+    if (key && seen.has(key)) return false;
+    if (key) seen.add(key);
+    return true;
+  });
+}
+
 function keysInScanHistory(text, status, policy = {}) {
   const keys = new Set();
   // `added` and `skipped_expired` stop blocking once the recheck window
@@ -4384,7 +4431,8 @@ export async function appendToPipeline(offers, {
     } catch (err) {
       if (err?.code !== 'EISDIR') throw err;
     }
-    const fresh = offersMissingFromPipeline(offers, text, historyText, policy, resolveLocalRef);
+    const fresh = dropSameRoleFromSource(
+      offersMissingFromPipeline(offers, text, historyText, policy, resolveLocalRef), text);
     if (fresh.length === 0) return 0;
     // formatPipelineOffer returns '' for an offer with no safe http(s) URL. The
     // filter is belt-and-braces: offersMissingFromPipeline already drops those

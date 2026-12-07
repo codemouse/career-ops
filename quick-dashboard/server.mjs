@@ -8,6 +8,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import * as yaml from 'js-yaml';
 import { cell, resolvePdfIndexPath } from '../tracker-utils.mjs';
 import { parsePdfIndex } from '../find.mjs';
+import { parseScanHistoryLine } from '../lib/scan-history-columns.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
@@ -324,13 +325,12 @@ function readScanHistoryAddedAtByUrl() {
 
   const byUrl = {};
   const rows = readFileSync(file, 'utf8').split(/\r?\n/);
-  for (const line of rows.slice(1)) {
+  for (const line of rows) {
     if (!line.trim()) continue;
-    const cols = line.split('\t');
-    const url = String(cols[0] || '').trim();
-    if (!url) continue;
-    const firstSeen = String(cols[1] || '').trim();
-    const addedAt = String(cols[12] || '').trim() || firstSeen;
+    const row = parseScanHistoryLine(line);
+    const url = row.url.trim();
+    if (!url || url === 'url') continue;
+    const addedAt = row.added_at.trim() || row.first_seen.trim();
     if (!addedAt) continue;
     if (!byUrl[url]) byUrl[url] = addedAt;
     const normalized = normalizeUrlForMatch(normalizeLinkedInJobUrl(url));
