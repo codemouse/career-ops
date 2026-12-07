@@ -24,7 +24,7 @@
  * all reuse it with no prod-vs-test drift.
  */
 
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { resolveAndValidate } from './_net.mjs';
@@ -826,9 +826,11 @@ export async function runHook(kind, payload, { root, dataRoot = root, dryRun = f
     try {
       const result = await Promise.race([invoke, timeout]);
       results.push({ id, ok: true, result });
+      recordAuthStatus(dataRoot, id, true);
     } catch (err) {
       warnSkip(id, `${kind} hook failed — ${err.message}`);
       results.push({ id, ok: false, error: err.message });
+      recordAuthStatus(dataRoot, id, false, err.message);
     } finally {
       clearTimeout(timer);
     }
@@ -838,6 +840,45 @@ export async function runHook(kind, payload, { root, dataRoot = root, dryRun = f
 
 export function filterResultsForId(results, id) {
   return results.filter(r => r.id === id);
+}
+
+/** Status file: cross-tool signal for "a plugin needs re-auth". User layer, gitignored with data/. */
+function pluginStatusPath(root) { return path.join(root, 'data', 'plugin-status.json'); }
+
+/** Matches the auth-class errors that a re-run can't fix on its own (revoked/expired token, bad creds). */
+const AUTH_ERROR_RE = /invalid_grant|invalid_client|unauthorized_client|invalid_token|401|token.*(expired|revoked)/i;
+
+/**
+ * Persist "needs re-auth" for a plugin id, or clear it on a successful hook run.
+ * Fail-open: any read/write error is swallowed — this is a convenience signal,
+ * never load-bearing for the hook's own result.
+ */
+function recordAuthStatus(dataRoot, id, ok, errorMessage) {
+  const p = pluginStatusPath(root);
+  let state = {};
+  try { state = existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {}; } catch { state = {}; }
+  if (ok) {
+    if (state[id]) { delete state[id]; } else { return; }
+  } else {
+    if (!AUTH_ERROR_RE.test(errorMessage || '')) return;
+    state[id] = { needsReauth: true, error: errorMessage, at: new Date().toISOString() };
+  }
+  try { writeFileSync(p, JSON.stringify(state, null, 2) + '\n'); } catch { /* best-effort */ }
+}
+
+/**
+ * Clear a plugin's "needs re-auth" signal after credentials were replaced
+ * out-of-band (e.g. gmail/reauth.mjs --write-env). Without this the flag only
+ * clears on the next successful hook run, so the dashboard keeps warning after
+ * a re-auth that already worked. Same fail-open contract as recordAuthStatus.
+ */
+export function clearPluginAuthStatus(root, id) {
+  recordAuthStatus(dataRoot, id, true);
+}
+
+/** Read current plugin auth-status signals (id -> {needsReauth, error, at}). Never throws. */
+export function readPluginAuthStatus(root) {
+  try { return JSON.parse(readFileSync(pluginStatusPath(root), 'utf8')); } catch { return {}; }
 }
 
 /**

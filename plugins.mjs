@@ -27,7 +27,7 @@ import { validateFlags, flagValue } from './lib/cli-flags.mjs';
 import {
   discoverPlugins, pluginRoots, loadPluginConfig, pluginStatus,
   runHook, filterResultsForId, loadDotenvOnce, HOOK_KINDS, loadSkill, resolveSuccessorIds,
-  warnConfigLeftInCodeRoot, ID_RE, pluginSource,
+  warnConfigLeftInCodeRoot, ID_RE, pluginSource, readPluginAuthStatus,
 } from './plugins/_engine.mjs';
 import { loadRegistry, findInRegistry, classifySource, sourceBadge, successorFor } from './plugins/_registry.mjs';
 import { readLock, readLockForUpdate, writeLockEntry, removeLockEntry, hashPluginTree, consentSurface } from './plugins/_lock.mjs';
@@ -225,6 +225,39 @@ async function cmdList() {
   console.log('\nEnable in config/plugins.yml, add keys to .env, then `node plugins.mjs run <id>`.');
 }
 
+/**
+ * `node plugins.mjs status --json` — machine-readable "does any plugin need
+ * re-auth" signal, folding config-time missingEnv checks with the runtime
+ * auth-failure state runHook() persists to data/plugin-status.json. Consumed
+ * by the dashboard (shells out + parses stdout) so it never has to import ESM.
+ */
+async function cmdStatus(args) {
+  const asJson = args.includes('--json');
+  const cfg = await loadPluginConfig(DATA_ROOT);
+  const manifests = discoverPlugins(pluginRoots(ROOT), resolveSuccessorIds(ROOT));
+  const authState = readPluginAuthStatus(DATA_ROOT);
+  const out = manifests.map(m => {
+    const { enabled, configured, missingEnv } = pluginStatus(m, cfg);
+    const reauth = authState[m.id];
+    return {
+      id: m.id,
+      enabled,
+      configured,
+      missingEnv,
+      needsReauth: !!reauth?.needsReauth,
+      error: reauth?.error ?? null,
+      at: reauth?.at ?? null,
+    };
+  });
+  if (asJson) { console.log(JSON.stringify(out, null, 2)); return; }
+  const flagged = out.filter(p => p.needsReauth || (p.configured && p.missingEnv.length > 0));
+  if (flagged.length === 0) { console.log('All enabled plugins look healthy.'); return; }
+  for (const p of flagged) {
+    if (p.needsReauth) console.log(`⚠️  ${p.id}: needs re-authentication — ${p.error} (since ${p.at})`);
+    else console.log(`⚠️  ${p.id}: missing env: ${p.missingEnv.join(', ')}`);
+  }
+}
+
 async function cmdRun(args) {
   const problem = readPluginConfigListError(DATA_ROOT);
   if (problem) {
@@ -232,7 +265,14 @@ async function cmdRun(args) {
     process.exit(1);
   }
   const dryRun = args.includes('--dry-run');
-  const positional = args.filter(a => a !== '--dry-run');
+  const timeoutIdx = args.indexOf('--timeout-ms');
+  const timeoutRaw = timeoutIdx >= 0 ? args[timeoutIdx + 1] : null;
+  const timeoutOverride = timeoutRaw ? Number(timeoutRaw) : undefined;
+  if (timeoutIdx >= 0 && !(Number.isFinite(timeoutOverride) && timeoutOverride > 0)) {
+    console.error(`Invalid --timeout-ms value: ${timeoutRaw ?? '(missing)'}`);
+    process.exit(1);
+  }
+  const positional = args.filter((a, i) => a !== '--dry-run' && a !== '--timeout-ms' && !(timeoutIdx >= 0 && i === timeoutIdx + 1));
   const token = positional[0];
   if (!token) { console.error('Usage: node plugins.mjs run <id> [hook] [args…] [--dry-run]'); process.exit(1); }
 
@@ -280,7 +320,7 @@ async function cmdRun(args) {
       config: manifest.jobPostings ? loadPortalsConfig() : {},
     };
     const results = filterResultsForId(await runHook(hook, payload, {
-      root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id,
+      root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id, timeoutMs: timeoutOverride,
       admitJobs: jobs => admitPluginJobs(jobs, admissionOptions).jobs,
     }), id);
     exitIfPluginDidNotRun(results, id, hook);
@@ -317,7 +357,7 @@ async function cmdRun(args) {
     // row), so the default 15s hook timeout only covers a handful of rows.
     // Scale with tracker size so a growing applications.md doesn't age out.
     const rowCount = snapshot.applications.length;
-    const timeoutMs = Math.min(120_000, Math.max(15_000, rowCount * 3_000));
+    const timeoutMs = timeoutOverride ?? Math.min(120_000, Math.max(15_000, rowCount * 3_000));
     const results = filterResultsForId(await runHook('export', snapshot, { root: ROOT, dataRoot: DATA_ROOT, dryRun, timeoutMs, pluginId: id }), id);
     exitIfPluginDidNotRun(results, id, 'export');
     let failed = false;
@@ -334,7 +374,7 @@ async function cmdRun(args) {
 
   if (hook === 'notify') {
     const message = positional.slice(hookArgStart).join(' ') || '(career-ops notification)';
-    const results = filterResultsForId(await runHook('notify', { message }, { root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id }), id);
+    const results = filterResultsForId(await runHook('notify', { message }, { root: ROOT, dataRoot: DATA_ROOT, dryRun, pluginId: id, timeoutMs: timeoutOverride }), id);
     exitIfPluginDidNotRun(results, id, 'notify');
     let failed = false;
     for (const r of results) {
@@ -884,6 +924,7 @@ const HELP_FLAGS = ['--help', '-h'];
 const TOP_USAGE = `Usage: node plugins.mjs <command>
 
   list                         Installed plugins and whether each is on
+  status [--json]              Which plugins need re-authentication
   available                    Bundled plugins and approved community plugins
   run <id> [hook] [--dry-run]  Run one hook. --dry-run prints results and does not write
   skill <id>                   Print a plugin's how-to
@@ -897,9 +938,10 @@ const TOP_USAGE = `Usage: node plugins.mjs <command>
 --help and -h print this message. Any other flag is an error.
 `;
 
-const RUN_USAGE = `Usage: node plugins.mjs run <id> [hook] [args…] [--dry-run]
+const RUN_USAGE = `Usage: node plugins.mjs run <id> [hook] [args…] [--dry-run] [--timeout-ms N]
 
 --dry-run prints what the hook returns and does not write the pipeline.
+--timeout-ms overrides how long the hook may run.
 `;
 
 const ADD_USAGE = `Usage: node plugins.mjs add <name|owner/repo> [--sha <commit>] [--confirm]
@@ -922,11 +964,14 @@ async function main() {
     case 'list':
       validateFlags(rest, HELP_FLAGS, TOP_USAGE);
       return cmdList();
+    case 'status':
+      validateFlags(rest, ['--json', ...HELP_FLAGS], TOP_USAGE);
+      return cmdStatus(rest);
     case 'available':
       validateFlags(rest, HELP_FLAGS, TOP_USAGE);
       return cmdAvailable();
     case 'run':
-      validateFlags(rest, ['--dry-run', ...HELP_FLAGS], RUN_USAGE);
+      validateFlags(rest, ['--dry-run', '--timeout-ms', ...HELP_FLAGS], RUN_USAGE, { valueFlags: ['--timeout-ms'] });
       return cmdRun(rest);
     case 'skill':
       validateFlags(rest, HELP_FLAGS, `Usage: node plugins.mjs skill <id>\n`);
