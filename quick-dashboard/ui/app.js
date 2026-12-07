@@ -2279,10 +2279,17 @@ function makeEvaluateAction(item) {
   // "Evaluate" button as if nothing happened (see markPipelineItemDead).
   const deadReason = (status === 'dead' ? job.deadReason : '') || item.deadReason || '';
 
+  const skipReason = (status === 'skipped' ? job.verdict : '') || item.skipReason || '';
+  // Only a dealbreaker can be overridden from here; other stops need an answer.
+  const force = /dealbreaker/i.test(skipReason);
+
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'secondary action-evaluate';
-  if (deadReason) {
+  if (skipReason && status !== 'error') {
+    btn.textContent = force ? 'Skipped — Evaluate anyway' : 'Needs input — Retry?';
+    btn.title = skipReason;
+  } else if (deadReason) {
     btn.classList.add('action-dead-link');
     btn.textContent = 'Dead Link — Retry?';
     btn.title = `Marked dead: ${deadReason} — click to re-check`;
@@ -2305,7 +2312,7 @@ function makeEvaluateAction(item) {
     }
     const urlInput = document.getElementById('evaluateUrl');
     if (urlInput) urlInput.value = targetUrl;
-    runEvaluation(targetUrl, { sourceLabel, focusJob: true });
+    runEvaluation(targetUrl, { sourceLabel, focusJob: true, force });
   });
   return btn;
 }
@@ -3176,13 +3183,8 @@ let reportsLoaded = false;
 
 function openReportFromPipeline(filename) {
   if (!filename) return;
-  setActiveTab('reports');
-  loadReports().then(() => {
-    const btn = document.querySelector(`.report-list-item[data-slug="${escapeAttr(filename)}"]`);
-    if (btn) {
-      btn.click();
-      btn.scrollIntoView({ block: 'nearest' });
-    }
+  openReportFromEvaluate(filename).then(() => {
+    document.querySelector('.report-list-item.is-active')?.scrollIntoView({ block: 'nearest' });
   });
 }
 
@@ -3594,6 +3596,7 @@ function runEvaluation(url, options = {}) {
     id: `eval-${Date.now()}-${evaluateState.nextId++}`,
     url: targetUrl,
     sourceLabel,
+    force: options.force === true,
     status: 'running',
     startedAt: Date.now(),
     finishedAt: 0,
@@ -3623,7 +3626,7 @@ async function startEvaluationJob(job) {
     const res = await fetch('/api/evaluate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: job.url }),
+      body: JSON.stringify({ url: job.url, force: job.force }),
       signal: job.controller.signal,
     });
     if (!res.ok) {
@@ -3697,8 +3700,29 @@ async function startEvaluationJob(job) {
                 refreshPipelineEvaluationIndicators();
                 continue;
               }
+              // Only link a report that exists: a stopped run writes none.
+              let reportFilename = extractReportFilename(fullText);
+              if (reportFilename) {
+                try { await api(`/api/reports/${encodeURIComponent(reportFilename)}`); } catch { reportFilename = ''; }
+              }
+              if (!reportFilename) reportFilename = (await reportInfoForUrl(job.url)).filename;
+              if (!reportFilename) {
+                const skipReason = extractSkipReason(fullText);
+                job.status = skipReason ? 'skipped' : 'error';
+                job.verdict = skipReason ? `Skipped, not scored: ${skipReason}` : '';
+                job.error = skipReason ? '' : 'Finished without writing a report. See the output on the Evaluate tab.';
+                if (skipReason) {
+                  await api('/api/pipeline/skip', { method: 'POST', body: JSON.stringify({ url: job.url, reason: skipReason }) }).catch(() => {});
+                }
+                showToast(job.verdict || job.error, 'error');
+                loadTracker();
+                loadPipeline();
+                renderEvaluationJobs();
+                maybeRefreshEvaluationViewer(job.id);
+                refreshPipelineEvaluationIndicators();
+                continue;
+              }
               job.status = 'success';
-              const reportFilename = extractReportFilename(fullText);
               if (reportFilename) {
                 // Deterministic: the evaluator told us exactly what it wrote.
                 // Use it directly, and backfill the pending row's Company/Role
@@ -3720,11 +3744,6 @@ async function startEvaluationJob(job) {
                   const reportInfo = await reportInfoForUrl(job.url);
                   job.score = reportInfo.score;
                 }
-              } else {
-                // Fallback for an older/different prompt shape with no REPORT line.
-                const reportInfo = await reportInfoForUrl(job.url);
-                job.reportSlug = reportInfo.filename;
-                job.score = reportInfo.score;
               }
               showToast('Evaluation complete — report + tracker updated', 'success');
               reportsLoaded = false; // force reload on next visit
@@ -3857,6 +3876,7 @@ function evalStatusLabel(status) {
   if (status === 'running') return 'Running';
   if (status === 'success') return 'Done';
   if (status === 'dead') return 'Dead Link';
+  if (status === 'skipped') return 'Skipped';
   if (status === 'cancelled') return 'Cancelled';
   return 'Error';
 }
@@ -3888,6 +3908,11 @@ function extractReportFilename(text) {
 // dead posting — the DEAD_LINK: line is how it tells the dashboard that
 // happened instead of a REPORT:/VERDICT: pair (see buildEvalPrompt in
 // server.mjs).
+function extractSkipReason(text) {
+  const m = String(text || '').match(/needs_confirmation:\s*(.+)/);
+  return m ? m[1].trim() : '';
+}
+
 function extractDeadLinkReason(text) {
   const m = String(text || '').match(/DEAD_LINK:\s*(.+)/);
   return m ? m[1].trim() : '';
