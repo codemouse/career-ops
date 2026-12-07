@@ -58,7 +58,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { pathToFileURL } from 'url';
 import { withPipelineLock } from './pipeline-lock.mjs';
 import { sleep, jitteredDelayMs, LIVENESS_CONTEXT_OPTIONS, createHeadedPageProvider } from './liveness-browser.mjs';
-import { parseRow, serializeRow } from './enrich-linkedin-pipeline.mjs';
+import { parseRow, applyEnrichment } from './enrich-linkedin-pipeline.mjs';
 
 const PIPELINE_PATH = 'data/pipeline.md';
 const PLACEHOLDER_ROLE_RE = /^(Job lead|View|JobListing\.Htm|Imp)\b/i;
@@ -241,50 +241,31 @@ async function main() {
   await headed.close();
   await browser.close();
 
-  let enriched = 0, failed = 0;
+  let failed = 0;
   const failedUrls = [];
-  const closedRows = [];
-
-  const newLines = [...lines];
+  const updates = new Map();
   for (const { row, r } of results) {
-    if (r.closed) {
-      closedRows.push({ lineIdx: row.lineIdx, content: serializeRow(row.positional, row.labeled) });
-      continue;
-    }
-    if (!r.ok) {
+    if (!r.ok && !r.closed) {
       failed++;
       failedUrls.push(`${row.url} (${r.reason})`);
       continue;
     }
-    const pos = [...row.positional];
-    if (r.company) pos[1] = r.company;
-    if (r.role) pos[2] = r.role;
-    if (r.location) pos[3] = r.location;
-    newLines[row.lineIdx] = `- [ ] ${serializeRow(pos, row.labeled)}`;
-    enriched++;
+    updates.set(row.positional[0], r.closed
+      ? { before: row.positional, closed: true }
+      : { before: row.positional, company: r.company, role: r.role, location: r.location });
   }
 
-  const sortedClosed = [...closedRows].sort((a, b) => b.lineIdx - a.lineIdx);
-  for (const { lineIdx } of sortedClosed) newLines.splice(lineIdx, 1);
-  const processedIdx = newLines.findIndex((l) => l.trim() === '## Processed');
-  const strikeLines = closedRows.map(({ content }) =>
-    `- [x] ~~${content.trimEnd()}~~ — posting expired (liveness sweep)`
-  );
-  newLines.splice(processedIdx + 1, 0, ...strikeLines);
-
-  console.log(`\nEnriched: ${enriched}`);
-  console.log(`Closed (moved to Processed): ${closedRows.length}`);
-  if (failed) console.log(`Unresolved: ${failed} — ${failedUrls.join(', ')}`);
-
-  if (dryRun) {
-    console.log('\nDry run — no files written.');
-    return;
-  }
-
+  // Read, apply and write with no await in between, under the lock.
+  let outcome;
   await withPipelineLock(PIPELINE_PATH, async () => {
-    writeFileSync(PIPELINE_PATH, newLines.join('\n'));
+    outcome = applyEnrichment(readFileSync(PIPELINE_PATH, 'utf-8'), updates, 'posting expired (liveness sweep)');
+    if (!dryRun) writeFileSync(PIPELINE_PATH, outcome.text);
   });
-  console.log(`\nWrote ${PIPELINE_PATH}.`);
+
+  console.log(`\nEnriched: ${outcome.enriched}`);
+  console.log(`Closed (moved to Processed): ${outcome.closed}`);
+  if (failed) console.log(`Unresolved: ${failed} — ${failedUrls.join(', ')}`);
+  console.log(dryRun ? '\nDry run — no files written.' : `\nWrote ${PIPELINE_PATH}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

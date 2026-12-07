@@ -140,6 +140,50 @@ export function findLinkedInPendingRows(lines) {
   return { pendingStart, processedStart, rows };
 }
 
+/**
+ * Applies fetched results to the pipeline text as it is NOW, not as it was when
+ * the run started, so a discard, apply or evaluation made meanwhile survives.
+ * `updates` maps a row URL to { before, closed, company, role, location, posted },
+ * where `before` is the row's cells when the run started. Only rows still
+ * pending are touched, and a cell someone else changed since then is kept.
+ */
+export function applyEnrichment(text, updates, strikeNote) {
+  const lines = text.split('\n');
+  const kept = [];
+  const struck = [];
+  let enriched = 0;
+  let section = '';
+  for (const line of lines) {
+    if (/^##\s/.test(line)) section = line.trim();
+    const m = section === '## Pending' && line.match(/^- \[ \]\s*(.*)$/);
+    const row = m ? parseRow(m[1]) : null;
+    const update = row && updates.get(row.positional[0]);
+    if (!update) { kept.push(line); continue; }
+
+    const positional = [...row.positional];
+    [update.company, update.role, update.location].forEach((value, i) => {
+      const cell = i + 1;
+      if (value && (positional[cell] || '') === (update.before[cell] || '')) positional[cell] = value;
+    });
+    const labeled = { ...row.labeled };
+    if (update.posted && !labeled.posted) labeled.posted = update.posted;
+    const content = serializeRow(Array.from(positional, (c) => c ?? ''), labeled);
+
+    if (update.closed) {
+      struck.push(`- [x] ~~${content.trimEnd()}~~ — ${strikeNote}`);
+    } else {
+      kept.push(`- [ ] ${content}`);
+      enriched++;
+    }
+  }
+  if (struck.length) {
+    let at = kept.findIndex((l) => l.trim() === '## Processed');
+    if (at === -1) at = kept.push('', '## Processed') - 1;
+    kept.splice(at + 1, 0, ...struck);
+  }
+  return { text: kept.join('\n'), enriched, closed: struck.length };
+}
+
 export async function fetchLinkedInPosting(context, id) {
   const res = await context.request.get(`https://www.linkedin.com/jobs/view/${id}/`);
   const text = await res.text();
@@ -223,11 +267,10 @@ async function main() {
   }
   await browser.close();
 
-  let enriched = 0, closed = 0, failed = 0;
+  let failed = 0;
   const failedIds = [];
-  const closedRows = []; // { lineIdx, content }
-
-  const newLines = [...lines];
+  const updates = new Map();
+  const closedCompanies = new Set();
   for (const row of targets) {
     const r = results.get(row.id);
     if (!r) continue;
@@ -236,67 +279,40 @@ async function main() {
       failedIds.push(`${row.id} (${r.reason})`);
       continue;
     }
-    if (r.closed) {
-      const positional = [...row.positional];
-      if (r.ok) {
-        positional[1] = r.company;
-        positional[2] = r.role;
-      }
-      closedRows.push({ lineIdx: row.lineIdx, content: serializeRow(positional, row.labeled) });
-      closed++;
-      continue;
-    }
-    const positional = [...row.positional];
-    positional[1] = r.company;
-    positional[2] = r.role;
-    if (r.location) positional[3] = r.location;
-    const labeled = { ...row.labeled };
-    if (r.posted && !labeled.posted) labeled.posted = r.posted;
-    newLines[row.lineIdx] = `- [ ] ${serializeRow(positional, labeled)}`;
-    enriched++;
+    updates.set(row.positional[0], {
+      before: row.positional,
+      closed: r.closed,
+      company: r.ok ? r.company : '',
+      role: r.ok ? r.role : '',
+      location: r.closed ? '' : r.location,
+      posted: r.closed ? '' : r.posted,
+    });
+    if (r.closed) closedCompanies.add((r.ok && r.company) || (row.positional[1] || '').trim());
   }
 
-  // Remove closed rows from Pending (highest index first so earlier indices
-  // stay valid) and re-add them as struck-through Processed entries.
-  const sortedClosed = [...closedRows].sort((a, b) => b.lineIdx - a.lineIdx);
-  for (const { lineIdx } of sortedClosed) newLines.splice(lineIdx, 1);
-  const processedIdx = newLines.findIndex((l) => l.trim() === '## Processed');
-  const strikeLines = closedRows.map(({ content }) =>
-    `- [x] ~~${content.trimEnd()}~~ — posting expired (liveness sweep: no longer accepting applications)`
-  );
-  newLines.splice(processedIdx + 1, 0, ...strikeLines);
+  const strikeNote = 'posting expired (liveness sweep: no longer accepting applications)';
+  // Read, apply and write with no await in between, under the lock.
+  let outcome;
+  await withPipelineLock(PIPELINE_PATH, async () => {
+    outcome = applyEnrichment(readFileSync(PIPELINE_PATH, 'utf-8'), updates, strikeNote);
+    if (!dryRun) writeFileSync(PIPELINE_PATH, outcome.text);
+  });
 
-  console.log(`Enriched: ${enriched}`);
-  console.log(`Closed (moved to Processed): ${closed}`);
+  console.log(`Enriched: ${outcome.enriched}`);
+  console.log(`Closed (moved to Processed): ${outcome.closed}`);
   if (failed) console.log(`Unresolved: ${failed} — ${failedIds.join(', ')}`);
 
   // Flag — never auto-write — tracker rows whose company matches a closed posting.
-  if (closed && existsSync(TRACKER_PATH)) {
+  if (outcome.closed && existsSync(TRACKER_PATH)) {
     const tracker = readFileSync(TRACKER_PATH, 'utf-8');
-    const flaggedCompanies = new Set();
-    for (const { content } of closedRows) {
-      const company = content.split('|')[1]?.trim();
-      if (company && tracker.includes(`| ${company} |`)) flaggedCompanies.add(company);
-    }
-    if (flaggedCompanies.size) {
+    const flagged = [...closedCompanies].filter((c) => c && tracker.includes(`| ${c} |`));
+    if (flagged.length) {
       console.log(`\nThese closed postings' companies also have a tracker row — check data/applications.md manually (not auto-updated):`);
-      for (const c of flaggedCompanies) console.log(`  - ${c}`);
+      for (const c of flagged) console.log(`  - ${c}`);
     }
   }
 
-  if (dryRun) {
-    console.log('\nDry run — no files written.');
-    return;
-  }
-
-  await withPipelineLock(PIPELINE_PATH, async () => {
-    // Re-read under the lock in case another process wrote in the meantime;
-    // re-running the same diff against fresh content is out of scope for this
-    // one-shot script, so just write what we computed — acceptable because
-    // pipeline.md is single-user, locally-edited data, not a shared resource.
-    writeFileSync(PIPELINE_PATH, newLines.join('\n'));
-  });
-  console.log(`\nWrote ${PIPELINE_PATH}.`);
+  console.log(dryRun ? '\nDry run — no files written.' : `\nWrote ${PIPELINE_PATH}.`);
 }
 
 // Guarded so this module can be imported (its helpers reused by a one-off
