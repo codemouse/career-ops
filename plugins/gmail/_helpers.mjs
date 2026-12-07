@@ -17,7 +17,7 @@ export function extractUrls(body) {
   const regex = /https?:\/\/[^\s"'<>\(\)]+/gi;
   let match;
   while ((match = regex.exec(body)) !== null) {
-    const url = match[0].replace(/[.,;:!?]+$/, '').replace(/&amp;/g, '&');
+    const url = match[0].replace(/[\]\[{}.,;:!?]+$/, '').replace(/&amp;/g, '&');
     urls.push(url);
   }
   return [...new Set(urls)];
@@ -56,6 +56,81 @@ const NON_POSTING_PATHS = [
   'github.com/login', 'linkedin.com/help', 'linkedin.com/legal', 'linkedin.com/settings',
 ];
 
+// ── Local rules (fork) ──────────────────────────────────────────────────────
+// Job-alert emails are full of same-domain chrome links (manage alerts, feed
+// glimmers, logos, search-result pages). For the boards below only one URL
+// shape is an individual posting, so they are allowlisted by shape; everything
+// else falls through to the generic checks in isCleanUrl.
+const LINKEDIN_HOSTS = /(^|\.)linkedin\.com$/i;
+const LINKEDIN_JOB_VIEW_PATH = /^\/(?:comm\/)?jobs\/view\/(\d+)\/?$/i;
+
+/** Hosts that only ever carry tracking, footer or affiliate links. */
+const NOISE_HOSTS = [
+  /(^|\.)licdn\.com$/i, // LinkedIn image CDN
+  /(^|\.)lensa\.com$/i, // digest tracking infrastructure only
+  /(^|\.)kxcdn\.com$/i,
+  /\.sjv\.io$/i, // affiliate funnel to a generic landing page
+  /^(www\.)?indecollective\.net$/i,
+  /^link\.mail\.beehiiv\.com$/i,
+  /^(apps\.microsoft\.com|itunes\.apple\.com|apps\.apple\.com|play\.google\.com|app\.appsflyer\.com)$/i,
+  /^(www\.)?(twitter|x|facebook)\.com$/i,
+  /^[0-9a-f]{6,}\.open\.[a-z0-9.-]+-mail\d*\.com$/i, // per-send open tracker
+];
+
+/**
+ * Verdict for hosts with a local rule; null means "no local rule".
+ * @param {URL} u
+ * @returns {boolean | null}
+ */
+function localHostVerdict(u) {
+  const host = u.hostname.toLowerCase();
+  const https = u.protocol === 'https:';
+  if (LINKEDIN_HOSTS.test(host)) return https && LINKEDIN_JOB_VIEW_PATH.test(u.pathname);
+  if (/(^|\.)glassdoor\.com$/i.test(host)) {
+    return https && u.pathname.startsWith('/partner/jobListing.htm') && u.searchParams.has('jobListingId');
+  }
+  if (/(^|\.)adzuna\.com$/i.test(host)) return https && u.pathname.startsWith('/land/ad/');
+  // BuiltIn: only a specific job page; newsletter landing pages open a dashboard.
+  if (/^(www\.)?builtin\.com$/i.test(host)) return https && /^\/job\/[^/]+\/\d+/i.test(u.pathname);
+  if (NOISE_HOSTS.some(re => re.test(host))) return false;
+  if (host === 'substack.com' && u.pathname.startsWith('/redirect/')) return false;
+  if (/^\/wf\/open\b/i.test(u.pathname)) return false; // ESP open pixel
+  if (u.href.toLowerCase().includes('brandview-pixel')) return false;
+  return null;
+}
+
+/**
+ * Unwrap click-tracking redirects, put LinkedIn links in their public form and
+ * strip per-send tracking params, so one posting has one URL.
+ * @param {string} url
+ * @returns {string}
+ */
+export function normalizeTrackingUrl(url) {
+  try {
+    let u = new URL(url);
+    // AWS SES click wrapper (BuiltIn and others): the target is in the path.
+    if (u.hostname.toLowerCase().endsWith('.awstrack.me') && u.pathname.startsWith('/L0/')) {
+      u = new URL(decodeURIComponent(u.pathname.slice(4).split('/1/')[0]));
+    }
+    // LinkedIn's /comm/ prefix forces a login redirect; /jobs/view/{id}/ is public.
+    const li = LINKEDIN_HOSTS.test(u.hostname) && u.pathname.match(LINKEDIN_JOB_VIEW_PATH);
+    if (li) return `https://www.linkedin.com/jobs/view/${li[1]}/`;
+    const TRACKING_PARAMS = [
+      'lipi', 'midtoken', 'midsig', 'trk', 'trkemail', 'eid', 'otptoken',
+      'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+      'refid', 'ref_id', 'trackingid', 'clickid',
+    ];
+    for (const key of [...u.searchParams.keys()]) {
+      if (TRACKING_PARAMS.includes(key.toLowerCase())) u.searchParams.delete(key);
+    }
+    // A hash-routed posting (`/#/jobs/123`) must keep its fragment.
+    if (!fragmentPostingId(u.hash)) u.hash = '';
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 /**
  * Is a URL clean and relevant (not a click tracker, unsubscribe link, or pixel)?
  * The query string is never read for tracker words: ATS postings routinely
@@ -68,6 +143,8 @@ export function isCleanUrl(url) {
     const u = new URL(url);
     const host = u.hostname.toLowerCase();
     const path = u.pathname.toLowerCase();
+    const local = localHostVerdict(u);
+    if (local !== null) return local;
     if (TRACKER_HOST_PARTS.some(part => host.includes(part))) return false;
     // Hostname words: `click.mail.example.com`, `email-tracking.example.com`.
     // A label is split on `-` so a tracker word joined to another word still
@@ -203,6 +280,8 @@ export function isAuthenticEmail(headers) {
 export function parseRoleAtCompany(subject) {
   if (!subject) return null;
   let clean = subject.replace(/^(re|fwd|new match|job alert|alert|match|notification|alert for|daily alert for):\s*/i, '').trim();
+  clean = clean.replace(/^.+?,\s*apply now to\s*["'“”‘’]?/i, '');
+  clean = clean.replace(/["“”'‘’]+$/g, '').trim();
   clean = clean.split(/\s+[-|]\s+/)[0].trim();
   const match = clean.match(/^(.+?)\s+at\s+(.+)$/i);
   if (match) {
@@ -298,6 +377,7 @@ export function getMessageBody(payload) {
 export function companyFromUrl(url) {
   try {
     const { hostname, pathname } = new URL(url);
+    if (hostname.endsWith('ashbyhq.com')) return pathname.split('/').filter(Boolean)[0] || '';
     if (hostname === 'boards.greenhouse.io' || hostname.endsWith('.greenhouse.io') ||
         hostname === 'jobs.lever.co' || hostname.endsWith('.lever.co')) {
       const parts = pathname.split('/').filter(Boolean);
@@ -305,4 +385,92 @@ export function companyFromUrl(url) {
     }
   } catch { /* malformed → no company */ }
   return '';
+}
+
+/**
+ * Sender domain from the message's From header.
+ * @param {Array<{ name: string, value: string }>} headers
+ * @returns {string}
+ */
+export function senderDomain(headers) {
+  if (!Array.isArray(headers)) return '';
+  const from = headers.find(h => h.name?.toLowerCase() === 'from')?.value || '';
+  const email = from.match(/<([^>]+)>/)?.[1] || from;
+  return (email.split('@')[1] || '').toLowerCase().trim();
+}
+
+const SOURCE_DOMAINS = [
+  ['linkedin.com', 'LinkedIn'], ['glassdoor.com', 'Glassdoor'],
+  ['fractionaljobs.io', 'FractionalJobs'], ['substack.com', 'Substack'],
+  ['beehiiv.com', 'Beehiiv'], ['builtin.com', 'BuiltIn'], ['adzuna.com', 'Adzuna'],
+  ['lensa.com', 'Lensa'], ['a16z.com', 'a16z'],
+];
+
+/**
+ * Source label (which board or newsletter sent the lead).
+ * @param {Array<{ name: string, value: string }>} headers
+ * @returns {string}
+ */
+export function sourceFromSender(headers) {
+  if (!Array.isArray(headers)) return '';
+  const fromRaw = headers.find(h => h.name?.toLowerCase() === 'from')?.value || '';
+  const fromName = fromRaw.replace(/<[^>]+>/g, '').replace(/"/g, '').trim();
+  const domain = senderDomain(headers);
+  for (const [suffix, label] of SOURCE_DOMAINS) if (domain.endsWith(suffix)) return label;
+  const lower = fromName.toLowerCase();
+  if (lower.includes('a16z')) return 'a16z';
+  if (lower.includes('linkedin')) return 'LinkedIn';
+  if (lower.includes('glassdoor')) return 'Glassdoor';
+  if (lower.includes('fractional')) return 'FractionalJobs';
+  return fromName || domain || '';
+}
+
+// A board's own name is a source, never an employer.
+const KNOWN_BOARD_NAMES = new Set([
+  'builtin', 'built in', 'linkedin', 'glassdoor', 'indeed', 'adzuna', 'lensa',
+  'fractionaljobs', 'fractional jobs', 'jotform', 'substack', 'beehiiv',
+]);
+
+/** @param {string} name */
+export function isKnownBoardName(name) {
+  return KNOWN_BOARD_NAMES.has(String(name || '').trim().toLowerCase().replace(/\s+/g, ' '));
+}
+
+/**
+ * Company hint from the sender domain, for non-ATS links.
+ * @param {string} domain
+ * @returns {string}
+ */
+export function companyFromSender(domain) {
+  if (!domain) return '';
+  const blocked = ['linkedin.com', 'glassdoor.com', 'indeed.com', 'gmail.com', 'builtin.com', 'adzuna.com', 'lensa.com'];
+  if (blocked.some(d => domain.endsWith(d))) return '';
+  const core = domain.split('.').slice(0, -1).pop() || '';
+  if (core.length < 3) return '';
+  const name = core.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return isKnownBoardName(name) ? '' : name;
+}
+
+/**
+ * Title from the posting URL, for digests whose subject doesn't parse. Without
+ * it every lead in a message shares one title and the company::role::source
+ * dedupe collapses them. enrich-linkedin-pipeline.mjs / enrich-pipeline.mjs
+ * later backfill the `Job lead #{id}` placeholder.
+ * @param {string} url
+ * @returns {string}
+ */
+export function titleFromUrl(url) {
+  try {
+    const u = new URL(url);
+    const segments = u.pathname.split('/').filter(Boolean);
+    const last = segments[segments.length - 1] || '';
+    const readable = last.replace(/[-_]+/g, ' ').trim();
+    if (readable && /[a-z]{3,}/i.test(readable) && !/\.htm$/i.test(last) && !/^[0-9a-f]{16,}$/i.test(last)) {
+      return readable.replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+    const idLike = u.searchParams.get('jobListingId') || (/\d/.test(last) ? last : segments[segments.length - 2]) || '';
+    return idLike ? `Job lead #${idLike.slice(-10)}` : '';
+  } catch {
+    return '';
+  }
 }

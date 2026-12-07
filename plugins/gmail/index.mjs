@@ -23,7 +23,8 @@ import { dirname, join, resolve } from 'path';
 import { postingKey } from '../../url-key.mjs';
 import {
   extractUrls, isCleanUrl, isAuthenticEmail, parseRoleAtCompany,
-  getMessageBody, companyFromUrl,
+  getMessageBody, companyFromUrl, normalizeTrackingUrl, senderDomain,
+  sourceFromSender, companyFromSender, isKnownBoardName, titleFromUrl,
 } from './_helpers.mjs';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -55,6 +56,13 @@ function queuedPostingKeys(ctx) {
     if (url) keys.add(postingKey(url));
   }
   return keys;
+}
+
+// A Jotform-relayed BuiltIn alert would otherwise label the lead "Jotform".
+function sourceNote(label, url, fromDomain) {
+  const jotform = /jotform\.com/i.test(label) || /(^|\.)jotform\.com$/i.test(fromDomain);
+  if (jotform && /^https:\/\/(www\.)?builtin\.com\//i.test(url)) return '';
+  return label ? `source: ${label}` : '';
 }
 
 /** Exchange the long-lived refresh token for a short-lived access token. */
@@ -167,12 +175,18 @@ export default {
       }
 
       const seed = parseRoleAtCompany(subject);
-      const cleanUrls = extractUrls(getMessageBody(msg.payload)).filter(isCleanUrl);
+      const fromDomain = senderDomain(headers);
+      const sourceLabel = sourceFromSender(headers);
+      // "{Role} at Built In" names the board that sent the alert, not the employer.
+      const seedCompany = seed && !isKnownBoardName(seed.company) ? seed.company : '';
+      // Normalize first: it unwraps click trackers that isCleanUrl would reject.
+      const cleanUrls = [...new Set(extractUrls(getMessageBody(msg.payload)).map(normalizeTrackingUrl).filter(isCleanUrl))];
       const candidates = cleanUrls.map(url => ({
-        title: seed?.role || 'Job lead (email)',
+        title: seed?.role || titleFromUrl(url) || 'Job lead (email)',
         url,
-        company: companyFromUrl(url) || seed?.company || '',
+        company: companyFromUrl(url) || seedCompany || companyFromSender(fromDomain) || '',
         location: '',
+        note: sourceNote(sourceLabel, url, fromDomain),
       }));
       // The CLI deliberately drops known/filtered leads. Only admitted leads
       // need a durable pipeline entry; older hosts retry every clean URL.

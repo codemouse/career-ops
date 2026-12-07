@@ -12,6 +12,7 @@ emails, and returns them as leads. The engine writes them to the pipeline.
 ## Command
 
 - `node plugins.mjs run gmail` — ingest new leads from the configured label.
+- `node plugins/gmail/reauth.mjs` — mint a fresh `GMAIL_REFRESH_TOKEN` when ingest fails with `invalid_grant` (expired or revoked token).
 
 ## Setup
 
